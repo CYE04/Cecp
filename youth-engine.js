@@ -534,8 +534,11 @@ window.YouthEngine = {};
 .prev-volta{display:inline-flex;align-items:flex-end;position:relative}
 .prev-volta::before{content:'';position:absolute;top:calc(var(--volta-top,2px) - var(--volta-rail,0px));left:var(--volta-left,0px);right:var(--volta-right,0px);height:10px;border-top:1.5px solid var(--ym-ink2);border-left:1.5px solid var(--ym-ink2);pointer-events:none;box-sizing:border-box}
 .prev-volta.closed::before{border-right:1.5px solid var(--ym-ink2)}
-.prev-volta[data-joined="1"]::before{border-left:0}
+.prev-volta[data-joined="1"]::before,.jp-volta[data-joined="1"]::before{border-left:0}
 .prev-volta::after{content:attr(data-v);position:absolute;top:calc(var(--volta-top,2px) + 1px - var(--volta-rail,0px));left:calc(var(--volta-left,0px) + 3px);font-size:8px;line-height:1;color:var(--ym-ink2);pointer-events:none;font-family:'DM Mono',monospace}
+:is(.prev-volta,.jp-volta)[data-verse]:not([data-volta-multi="1"]) .p-lyric:not(.p-lyric2):not(.p-lyric3):not(.p-lyric4):not(.p-lyric-extra){color:var(--volta-ink) !important}
+:is(.prev-volta,.jp-volta)[data-verse]::before{border-color:var(--ym-ink);opacity:.85}
+:is(.prev-volta,.jp-volta)[data-verse]::after{left:calc(var(--volta-left,0px) + 3px);color:var(--ym-ink);opacity:1}
 .jp-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;min-width:1em}
 .jp-plain{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;min-width:1em}
 .jp-plain-top{height:12px}.jp-plain-sym{font-size:15px;line-height:1;text-align:center;display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em}.jp-plain-sym.is-dash{font-size:19px;position:relative;top:-0.12em}.jp-plain-bot{height:16px}
@@ -583,9 +586,9 @@ window.YouthEngine = {};
 .jp-timesig-top{padding:0 1px 2px;border-bottom:1.6px solid currentColor;margin-bottom:1px}
 .jp-timesig-bot{padding-top:0}
 .jp-volta{display:inline-flex;align-items:flex-end;position:relative;padding-top:0}
-.jp-volta::before{content:'';position:absolute;top:var(--jp-volta-top,3px);left:0;right:0;height:10px;border-top:1.5px solid var(--ym-ink2);border-left:1.5px solid var(--ym-ink2);pointer-events:none;box-sizing:border-box}
+.jp-volta::before{content:'';position:absolute;top:var(--jp-volta-top,3px);left:var(--volta-left,0px);right:var(--volta-right,0px);height:10px;border-top:1.5px solid var(--ym-ink2);border-left:1.5px solid var(--ym-ink2);pointer-events:none;box-sizing:border-box}
 .jp-volta.v-close::before{border-right:1.5px solid var(--ym-ink2)}
-.jp-volta::after{content:attr(data-v);position:absolute;top:calc(var(--jp-volta-top,3px) + 1px);left:3px;font-size:8px;line-height:1;color:var(--ym-ink2);pointer-events:none;font-family:'DM Mono',monospace}
+.jp-volta::after{content:attr(data-v);position:absolute;top:calc(var(--jp-volta-top,3px) + 1px);left:calc(var(--volta-left,0px) + 3px);font-size:8px;line-height:1;color:var(--ym-ink2);pointer-events:none;font-family:'DM Mono',monospace}
 .sw-tools{display:flex;justify-content:center;margin:14px 0}
 .sw-tools-row{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:0;border-radius:0;background:none;border:0;box-shadow:none}
 .sw-export-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 14px;border-radius:8px;border:1px solid var(--ym-line);background:none;color:var(--ym-ink);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.02em;line-height:1;cursor:pointer;text-decoration:none;box-shadow:none;transition:border-color .15s,background .15s,opacity .15s}
@@ -1345,6 +1348,36 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
     }
   }
 
+  /* 导出专用：多段歌词与房子线按第 1/2/3/4 遍固定浅色纸配色（必须在 makeExportTextBlack 之后调用，并在布局重算后保持）。 */
+  function exportForceLightLyricColors(scope){
+    if(!scope||!scope.querySelectorAll)return;
+    function setImp(el,color){
+      el.style.setProperty('color',color,'important');
+      el.style.setProperty('-webkit-text-fill-color',color,'important');
+    }
+    function verseInk(n){
+      if(n===1)return '#111';
+      if(n===2)return '#123577';
+      if(n===3)return '#0c442d';
+      if(n===4)return '#4e1d68';
+      return n>=5?('hsl('+((25+(n-5)*53)%360)+',65%,29%)'):'';
+    }
+    Array.prototype.forEach.call(scope.querySelectorAll('.p-lyric2'),function(el){setImp(el,'#123577');});
+    Array.prototype.forEach.call(scope.querySelectorAll('.p-lyric3'),function(el){setImp(el,'#0c442d');});
+    Array.prototype.forEach.call(scope.querySelectorAll('.p-lyric4'),function(el){setImp(el,'#4e1d68');});
+    Array.prototype.forEach.call(scope.querySelectorAll('.p-lyric-extra'),function(el){
+      var raw=parseFloat(el.style.getPropertyValue('--lyric-hue'));
+      var hue=isFinite(raw)?raw:25;
+      setImp(el,'hsl('+hue+',65%,29%)');
+    });
+    Array.prototype.forEach.call(scope.querySelectorAll('.prev-volta[data-verse]:not([data-volta-multi="1"]),.jp-volta[data-verse]:not([data-volta-multi="1"])'),function(house){
+      var ink=verseInk(parseInt(house.dataset.verse,10));
+      if(!ink)return;
+      house.style.setProperty('--volta-ink',ink);
+      Array.prototype.forEach.call(house.querySelectorAll('.p-lyric:not(.p-lyric2):not(.p-lyric3):not(.p-lyric4):not(.p-lyric-extra)'),function(el){setImp(el,ink);});
+    });
+  }
+
 
   function composeA4SongImage(scoreBlob,opt){
     opt=opt||{};
@@ -1511,6 +1544,7 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
         normalizeExportNotation(snap.node);
         if(opt.a4) makeExportTextBlack(snap.node);
       exportForceLightChordChips(snap.node);
+        if(opt.a4) exportForceLightLyricColors(snap.node);
         lyricHlPrepareExport(snap.node);
         layoutFreeSectionLabels(snap.node);
         if(opt.a4) snap.node.style.setProperty('background','#ffffff','important');
@@ -1646,6 +1680,7 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
       reserveChordAccidentalWidth(snap.node);   // §4：12 调导出宽度恒定
       makeExportTextBlack(snap.node);
       exportForceLightChordChips(snap.node);
+      exportForceLightLyricColors(snap.node);
       lyricHlPrepareExport(snap.node);
       snap.node.style.setProperty('background',EXPORT_PAPER_BG,'important');
       return waitPaint2()
@@ -1654,6 +1689,7 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
           layoutStrictChordsAll(snap.node,{skipTight:YE_JUSTIFY_ROWS});
           snap.node.querySelectorAll('.sw-lrow').forEach(connectStrictBeams);
           layoutStrictArcsAll(snap.node);
+          exportForceLightLyricColors(snap.node);
           layoutFreeSectionLabels(snap.node);
           var r1=snap.node.getBoundingClientRect();
           var cw=Math.max(1,r1.width),ch=Math.max(1,r1.height);
@@ -1684,6 +1720,7 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
              }
              snap.node.querySelectorAll('.sw-lrow').forEach(connectStrictBeams);
              layoutStrictArcsAll(snap.node);
+             exportForceLightLyricColors(snap.node);
              r1=snap.node.getBoundingClientRect();
              cw=Math.max(1,r1.width);
              ch=Math.max(1,r1.height);
@@ -1708,6 +1745,7 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
             layoutStrictChordsAll(snap.node,{skipTight:YE_JUSTIFY_ROWS});                                     // 双栏重排后和弦避让也要重算
             snap.node.querySelectorAll('.sw-lrow').forEach(connectStrictBeams);   // 双栏重排后再排一次梁/弧
             layoutStrictArcsAll(snap.node);
+            exportForceLightLyricColors(snap.node);
             layoutFreeSectionLabels(snap.node);
             var r2=snap.node.getBoundingClientRect();
             var cw2=Math.max(1,r2.width),ch2=Math.max(1,r2.height);
@@ -2140,8 +2178,71 @@ function scoreHeightObstacles(row){
   });
   return rects;
 }
+function scoreHasVisibleText(str){
+  var s=String(str==null?'':str);
+  for(var i=0;i<s.length;i++){
+    var c=s.charCodeAt(i);
+    if(c>32&&c!==160&&c!==12288&&c!==12644)return true;
+  }
+  return false;
+}
+function scoreVoltaVerse(label){
+  var s=String(label||''),i,c,d='';
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    if(c>=49&&c<=57){
+      while(i<s.length){
+        c=s.charCodeAt(i);
+        if(c>=48&&c<=57){d+=s.charAt(i);i++;}
+        else break;
+      }
+      return d;
+    }
+  }
+  var idx=s.indexOf('第');
+  if(idx>=0&&idx+1<s.length){
+    var cn='一二三四五六七八九'.indexOf(s.charAt(idx+1));
+    if(cn>=0)return String(cn+1);
+  }
+  return '';
+}
+function scoreApplyVoltaVerse(house){
+  if(!house||!house.dataset)return;
+  var verse=house.hasAttribute('data-v')?scoreVoltaVerse(house.dataset.v):(house.dataset.verse||'');
+  if(!verse){
+    delete house.dataset.verse;
+    delete house.dataset.voltaMulti;
+    house.style.removeProperty('--volta-ink');
+    return;
+  }
+  house.dataset.verse=verse;
+  var hasPrimary=false,hasExtra=false;
+  [].forEach.call(house.querySelectorAll('.p-lyric'),function(el){
+    if(el.hasAttribute('data-lyric-pad')||!scoreHasVisibleText(el.textContent))return;
+    if(el.classList.contains('p-lyric2')||el.classList.contains('p-lyric3')||el.classList.contains('p-lyric4')||el.classList.contains('p-lyric-extra')){
+      hasExtra=true;
+    }else{
+      hasPrimary=true;
+    }
+  });
+  if(hasPrimary&&hasExtra)house.dataset.voltaMulti='1';
+  else delete house.dataset.voltaMulti;
+  var palette=getComputedStyle(house.closest('.prev-row')||house);
+  var n=parseInt(verse,10),ink='';
+  if(n===1){
+    ink=palette.getPropertyValue('--ym-ink').trim()||palette.getPropertyValue('--text').trim()||palette.getPropertyValue('--ink').trim();
+  }else if(n>=2&&n<=4){
+    ink=palette.getPropertyValue('--ym-ly'+n).trim()||palette.getPropertyValue('--ly'+n).trim();
+  }else if(n>=5){
+    var lgt=palette.getPropertyValue('--lyric-extra-lightness').trim()||'29%';
+    ink='hsl('+((25+(n-5)*53)%360)+',65%,'+lgt+')';
+  }
+  if(ink)house.style.setProperty('--volta-ink',ink);
+  else house.style.removeProperty('--volta-ink');
+}
 function scoreHeightHouses(row,obstacles){
   var rails=[],items=[];
+  [].forEach.call(row.querySelectorAll('.prev-volta,.jp-volta'),scoreApplyVoltaVerse);
   var houses=[].slice.call(row.querySelectorAll('.prev-volta,.jp-volta')).filter(function(h){
     return !h.parentElement||!h.parentElement.closest('.prev-volta,.jp-volta');
   });
@@ -6418,7 +6519,8 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
       st.textContent=[
         '.sw-page{position:relative;box-sizing:border-box;margin:0 0 14px;overflow:hidden;',
         'background:#f7f4ee;color:#241C17;border:1px solid #E9E0D8;border-radius:8px;',
-        '--ym-ink:#241C17;--ym-ink2:#6F655D;--ym-ink3:#9A8F85;--ym-border:#E1D8CE;--ym-capo:#1C5AA6;--ym-chord-ink:#1C5AA6;}',
+        '--ym-ink:#241C17;--ym-ink2:#6F655D;--ym-ink3:#9A8F85;--ym-border:#E1D8CE;--ym-capo:#1C5AA6;--ym-chord-ink:#1C5AA6;',
+        '--ym-ly2:#123577;--ym-ly3:#0c442d;--ym-ly4:#4e1d68;--lyric-extra-lightness:29%;} ',
         'html[data-resolved-theme="dark"] .sw-page{background:#f4efe7;',
         'box-shadow:0 12px 32px rgba(0,0,0,.24);}',
         '@media (prefers-color-scheme:dark){html:not([data-resolved-theme="light"]) .sw-page{',

@@ -39,8 +39,71 @@ function scoreHeightObstacles(row){
   });
   return rects;
 }
+function scoreHasVisibleText(str){
+  var s=String(str==null?'':str);
+  for(var i=0;i<s.length;i++){
+    var c=s.charCodeAt(i);
+    if(c>32&&c!==160&&c!==12288&&c!==12644)return true;
+  }
+  return false;
+}
+function scoreVoltaVerse(label){
+  var s=String(label||''),i,c,d='';
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    if(c>=49&&c<=57){
+      while(i<s.length){
+        c=s.charCodeAt(i);
+        if(c>=48&&c<=57){d+=s.charAt(i);i++;}
+        else break;
+      }
+      return d;
+    }
+  }
+  var idx=s.indexOf('第');
+  if(idx>=0&&idx+1<s.length){
+    var cn='一二三四五六七八九'.indexOf(s.charAt(idx+1));
+    if(cn>=0)return String(cn+1);
+  }
+  return '';
+}
+function scoreApplyVoltaVerse(house){
+  if(!house||!house.dataset)return;
+  var verse=house.hasAttribute('data-v')?scoreVoltaVerse(house.dataset.v):(house.dataset.verse||'');
+  if(!verse){
+    delete house.dataset.verse;
+    delete house.dataset.voltaMulti;
+    house.style.removeProperty('--volta-ink');
+    return;
+  }
+  house.dataset.verse=verse;
+  var hasPrimary=false,hasExtra=false;
+  [].forEach.call(house.querySelectorAll('.p-lyric'),function(el){
+    if(el.hasAttribute('data-lyric-pad')||!scoreHasVisibleText(el.textContent))return;
+    if(el.classList.contains('p-lyric2')||el.classList.contains('p-lyric3')||el.classList.contains('p-lyric4')||el.classList.contains('p-lyric-extra')){
+      hasExtra=true;
+    }else{
+      hasPrimary=true;
+    }
+  });
+  if(hasPrimary&&hasExtra)house.dataset.voltaMulti='1';
+  else delete house.dataset.voltaMulti;
+  var palette=getComputedStyle(house.closest('.prev-row')||house);
+  var n=parseInt(verse,10),ink='';
+  if(n===1){
+    ink=palette.getPropertyValue('--ym-ink').trim()||palette.getPropertyValue('--text').trim()||palette.getPropertyValue('--ink').trim();
+  }else if(n>=2&&n<=4){
+    ink=palette.getPropertyValue('--ym-ly'+n).trim()||palette.getPropertyValue('--ly'+n).trim();
+  }else if(n>=5){
+    var lgt=palette.getPropertyValue('--lyric-extra-lightness').trim()||'29%';
+    ink='hsl('+((25+(n-5)*53)%360)+',65%,'+lgt+')';
+  }
+  if(ink)house.style.setProperty('--volta-ink',ink);
+  else house.style.removeProperty('--volta-ink');
+}
 function scoreHeightHouses(row,obstacles){
   var rails=[],items=[];
+  [].forEach.call(row.querySelectorAll('.prev-volta,.jp-volta'),scoreApplyVoltaVerse);
   var houses=[].slice.call(row.querySelectorAll('.prev-volta,.jp-volta')).filter(function(h){
     return !h.parentElement||!h.parentElement.closest('.prev-volta,.jp-volta');
   });
