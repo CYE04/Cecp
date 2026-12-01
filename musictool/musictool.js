@@ -206,8 +206,8 @@ body{background:
   var(--bg);
 color:var(--ink);font-family:'Space Mono',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
 
-.topbar{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;background:rgba(24,24,28,0.9);backdrop-filter:blur(12px);}
-.strict-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);cursor:pointer;user-select:none;padding:5px 9px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);white-space:nowrap;}
+.topbar{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;background:rgba(24,24,28,0.9);backdrop-filter:blur(12px);}
+.strict-toggle{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);cursor:pointer;user-select:none;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--panel2);white-space:nowrap;}
 .strict-toggle input{cursor:pointer;margin:0;}
 .strict-toggle:has(input:checked){color:var(--accent);border-color:var(--accent);background:rgba(124,106,247,0.12);}
 .strict-toggle:has(input:disabled){opacity:0.55;cursor:not-allowed;}
@@ -216,14 +216,55 @@ color:var(--ink);font-family:'Space Mono',monospace;height:100vh;overflow:hidden
 .topbar-title{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);}
 .topbar-title span{color:var(--accent2);}
 .topbar-tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
-.top-tab{padding:6px 14px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--ink2);font-family:'Space Mono',monospace;transition:.12s;}
+.top-tab{padding:5px 12px;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--ink2);font-family:'Space Mono',monospace;transition:.12s;}
 .top-tab.on{background:var(--accent);color:#fff;border-color:var(--accent);}
 
-/* 左右布局：预览（top-area）在左，编辑区（mid-bar + bottom-area）在右；中间分隔条可拖动改比例 */
+/* ── PPT 风格上方功能栏（Ribbon） ── */
+.ribbon-shell{flex-shrink:0;background:rgba(22,22,27,0.96);border-bottom:1px solid var(--border2);backdrop-filter:blur(12px);z-index:5;}
+.ribbon-head{display:flex;align-items:center;gap:4px;padding:4px 14px 0;border-bottom:1px solid var(--border);}
+.rb-tab{padding:5px 12px 6px;font-size:10px;font-weight:700;letter-spacing:0.6px;color:var(--ink2);background:transparent;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;cursor:pointer;font-family:'Space Mono',monospace;transition:all .12s;white-space:nowrap;}
+.rb-tab:hover{color:var(--ink);background:rgba(255,255,255,0.03);}
+.rb-tab.on{color:var(--ink);background:var(--panel2);border-color:var(--border2);margin-bottom:-1px;position:relative;z-index:1;}
+.rb-head-right{margin-left:auto;display:flex;align-items:center;gap:6px;padding-bottom:3px;}
+.rb-mini-btn{padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--ink2);font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .12s;white-space:nowrap;}
+.rb-mini-btn:hover{border-color:var(--accent2);color:var(--ink);}
+.rb-mini-btn.on{background:rgba(124,106,247,0.16);border-color:var(--accent);color:var(--accent2);}
+.ribbon-body{padding:6px 14px 7px;background:var(--panel2);overflow-x:auto;overflow-y:hidden;}
+.ribbon-shell.collapsed .ribbon-body{display:none;}
+.ribbon-panel{display:none;align-items:stretch;gap:10px;flex-wrap:nowrap;}
+.ribbon-panel.on{display:flex;}
+.rb-group{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding-right:10px;border-right:1px solid var(--border);flex-shrink:0;}
+.rb-group:last-child{padding-right:0;border-right:none;}
+.rb-group-rows{display:flex;flex-direction:column;gap:4px;}
+.rb-group-row{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;}
+.rb-group-lbl{font-size:8px;letter-spacing:1.1px;color:var(--ink3);text-align:center;user-select:none;line-height:1.1;padding-top:1px;}
+.rb-sep{display:inline-block;width:1px;height:18px;background:var(--border2);margin:0 2px;flex-shrink:0;}
+.rb-numpad{display:grid;grid-template-columns:repeat(4,34px);gap:4px;}
+.rb-numpad .kbd-btn{font-size:13px;font-weight:700;padding:5px 0;min-width:0;width:34px;color:var(--ink);}
+.rb-numpad .kbd-btn.rb-zero{font-size:10px;}
+.ribbon-panel .kbd-btn{padding:5px 7px;font-size:10px;min-width:26px;}
+.ribbon-panel .shortcut,.rb-tab .shortcut{display:inline-block;margin-top:0;margin-left:3px;font-size:7px;opacity:0.48;}
+.rb-hints{display:none;margin-top:6px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:rgba(255,255,255,0.03);}
+#ribbonHints:not(.on){display:none;}
+.rb-hints.on{display:flex;}
+.rb-dual-grid{display:flex;align-items:stretch;gap:10px;flex-wrap:nowrap;}
+.rb-dual-col{display:flex;flex-direction:column;gap:4px;padding-right:10px;border-right:1px solid var(--border);flex-shrink:0;}
+.rb-dual-col:last-child{padding-right:0;border-right:none;}
+.rb-dual-col .dual-row-top{gap:4px;}
+.rb-dual-col .dual-inp{width:96px;flex:0 1 96px;padding:4px 6px;font-size:11px;}
+.rb-dual-col .dual-clear{padding:4px 7px;font-size:9px;}
+.rb-dual-col .dual-picks{display:flex;gap:3px;flex-wrap:nowrap;}
+.rb-dual-col .dual-pick{padding:4px 6px;min-width:22px;font-size:9px;}
+.rb-dual-col .dual-tools{padding-top:0;gap:4px;}
+.rb-dual-col .dual-tool{padding:4px 7px;font-size:9px;}
+.rb-dual-col .dual-actions{display:flex;gap:5px;}
+.rb-dual-col .dual-action{padding:4px 9px;font-size:9px;}
+
+/* 左右布局：预览（top-area）在左，编辑区（bottom-area > seg-pane）全高在右；中间分隔条可拖动改比例 */
 .work-wrap{flex:1;min-height:0;display:flex;flex-direction:row;overflow:hidden;}
 .work-right{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
-.top-area{flex:0 0 auto;width:var(--split-x,55%);min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:14px 16px 10px;position:relative;}
-.top-panel{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));display:none;position:relative;box-shadow:0 18px 40px rgba(0,0,0,0.24);}
+.top-area{flex:0 0 auto;width:var(--split-x,50%);min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:10px 12px 12px;position:relative;}
+.top-panel{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));display:none;position:relative;box-shadow:0 18px 40px rgba(0,0,0,0.24);}
 .top-panel.on{display:block;}
 
 /* 左右对调：预览换到右边 */
@@ -232,7 +273,7 @@ color:var(--ink);font-family:'Space Mono',monospace;height:100vh;overflow:hidden
 .work-wrap.swap .work-right{order:1;}
 
 /* 预览拖动把手：抓住它拖到另一侧即可换边 */
-.preview-grip{position:absolute;top:10px;left:10px;z-index:5;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;font-size:10px;letter-spacing:1px;color:var(--ink2);background:var(--panel2);border:1px solid var(--border2);border-radius:8px;cursor:grab;touch-action:none;user-select:none;opacity:.6;transition:opacity .12s,color .12s,border-color .12s;}
+.preview-grip{position:absolute;top:16px;left:18px;z-index:5;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;font-size:10px;letter-spacing:1px;color:var(--ink2);background:var(--panel2);border:1px solid var(--border2);border-radius:8px;cursor:grab;touch-action:none;user-select:none;opacity:.6;transition:opacity .12s,color .12s,border-color .12s;}
 .preview-grip:hover{opacity:1;color:var(--accent);border-color:var(--accent);}
 .preview-grip:active{cursor:grabbing;opacity:1;}
 .work-wrap.moving .top-area{outline:2px dashed var(--accent);outline-offset:-3px;}
@@ -240,23 +281,13 @@ color:var(--ink);font-family:'Space Mono',monospace;height:100vh;overflow:hidden
 body.mt-moving,body.mt-moving *{user-select:none !important;cursor:grabbing !important;}
 
 /* 竖向分隔条（预览 ↔ 编辑区），拖动改左右比例 */
-.split-x{flex:0 0 12px;align-self:stretch;position:relative;cursor:col-resize;touch-action:none;background:transparent;z-index:3;}
+.split-x{flex:0 0 10px;align-self:stretch;position:relative;cursor:col-resize;touch-action:none;background:transparent;z-index:3;}
 .split-x::before{content:"";position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:2px;border-radius:2px;background:var(--border2);transition:background .12s,width .12s;}
 .split-x:hover::before,.split-x.on::before{background:var(--accent);width:3px;}
 
-/* 编辑区竖排：段落编辑在上，音符键盘在下，中间分隔条拖动改高度 */
-.bottom-area{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:var(--split-y,54%) 12px minmax(0,1fr);padding:10px 16px 16px;}
-
-/* 横向分隔条（段落 ↔ 键盘） */
-.split-y{position:relative;cursor:row-resize;touch-action:none;background:transparent;z-index:3;}
-.split-y::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:2px;border-radius:2px;background:var(--border2);transition:background .12s,height .12s;}
-.split-y:hover::before,.split-y.on::before{background:var(--accent);height:3px;}
-
-/* 拖动分隔条时禁止选中，避免误选文字 */
-body.mt-resizing,body.mt-resizing *{user-select:none !important;}
-
-/* ── 左：段落编辑 ── */
-.seg-pane{min-width:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015));box-shadow:0 18px 40px rgba(0,0,0,0.2);}
+/* 右侧整栏全高留给打谱格 */
+.bottom-area{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 12px;}
+.seg-pane{flex:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015));box-shadow:0 18px 40px rgba(0,0,0,0.2);}
 .seg-pane-inner{padding:12px;flex:1;overflow-y:auto;}
 .sec-block{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;background:rgba(255,255,255,0.02);}
 .sec-head{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(34,34,40,0.92);border-bottom:1px solid var(--border);}
@@ -283,6 +314,15 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
 .part-name-inp:focus{border-color:var(--accent);}
 .part-group-sel{background:var(--panel2);border:1px solid var(--border);border-radius:4px;color:var(--ink2);font-family:'Space Mono',monospace;font-size:10px;padding:2px 5px;outline:none;cursor:pointer;}
 .part-group-sel:focus{border-color:var(--accent);color:var(--ink);}
+.btn-affix-tog.has-val{color:var(--green);border-color:rgba(106,242,168,0.35);background:rgba(106,242,168,0.08);}
+.lyric-affix-box{margin:3px 0 6px;padding:5px 7px;border:1px solid var(--border);border-radius:5px;background:rgba(255,255,255,0.025);display:flex;flex-direction:column;gap:4px;}
+.affix-row{display:flex;align-items:center;gap:5px;}
+.affix-idx{width:40px;font-size:9px;color:var(--ink3);font-family:'Space Mono',monospace;flex-shrink:0;}
+.affix-inp{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--border);border-radius:3px;color:var(--ink);font-size:11px;padding:2px 5px;outline:none;}
+.affix-inp:focus{border-color:var(--accent);}
+.dual-paren-btn{color:var(--accent2);border-color:rgba(124,106,247,0.35);font-weight:700;}
+.tok-dual-paren{padding:2px 5px;border-radius:4px;border:1px solid rgba(124,106,247,0.35);background:var(--panel2);color:var(--accent2);cursor:pointer;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;line-height:1.1;}
+.tok-dual-paren:hover{border-color:var(--accent);color:var(--ink);}
 
 .seg-table{width:100%;border-collapse:collapse;}
 .seg-table th{font-size:9px;color:var(--ink3);padding:2px 3px;text-align:left;letter-spacing:1px;border-bottom:1px solid var(--border);}
@@ -306,18 +346,18 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
 .add-sec-btn{width:calc(100% - 24px);padding:9px 10px;border-radius:10px;border:1px dashed var(--border2);background:rgba(255,255,255,0.01);font-family:'Space Mono',monospace;font-size:10px;color:var(--accent2);cursor:pointer;margin:0 12px 10px;display:block;}
 .add-sec-btn:hover{border-color:var(--accent);background:rgba(124,106,247,0.08);}
 
-/* ── 中间状态栏 ── */
-.mid-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 16px;background:rgba(34,34,40,0.92);border-top:1px solid var(--border);border-bottom:1px solid var(--border2);flex-shrink:0;backdrop-filter:blur(12px);}
-.mid-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);font-size:10px;color:var(--ink3);line-height:1;}
-.mid-pill strong{color:var(--ink);font-size:10px;font-weight:700;}
+/* ── 状态栏 ── */
+.mid-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 14px;background:rgba(28,28,34,0.92);border-bottom:1px solid var(--border);flex-shrink:0;backdrop-filter:blur(10px);}
+.mid-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);font-size:9px;color:var(--ink3);line-height:1;}
+.mid-pill strong{color:var(--ink);font-size:9px;font-weight:700;}
 .mid-pill.accent strong{color:var(--accent2);}
 .mid-pill.warn strong{color:var(--sel);}
 .mid-pill.active{background:rgba(106,242,168,0.12);border-color:rgba(106,242,168,0.35);color:rgba(255,255,255,0.72);}
 .mid-pill.active strong{color:var(--green);}
 .mid-pill.featured{background:rgba(124,106,247,0.12);border-color:rgba(124,106,247,0.28);}
 .mid-pill.featured strong{color:#d6cdfd;}
-.mid-loc{font-size:10px;color:var(--ink2);}
-.mid-sel{font-size:10px;color:var(--sel);}
+.mid-loc{font-size:9px;color:var(--ink2);}
+.mid-sel{font-size:9px;color:var(--sel);}
 .mid-tip{font-size:9px;color:var(--ink3);}
 
 /* ── 右：键盘 ── */
@@ -723,6 +763,11 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
       var(--bg);
   }
   .topbar{background:rgba(255,255,255,0.9);}
+  .ribbon-shell{background:rgba(244,247,253,0.96);}
+  .rb-tab:hover{background:rgba(17,24,39,0.04);}
+  .rb-tab.on{background:var(--panel);border-color:var(--border2);}
+  .ribbon-body{background:var(--panel);}
+  .rb-hints{background:rgba(17,24,39,0.03);}
   .top-panel,.seg-pane,.kbd-pane{
     background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(245,248,255,0.94));
     box-shadow:0 18px 36px rgba(15,23,42,0.10);
@@ -758,32 +803,30 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
   .seg-table .inp-chord:focus,.seg-table .inp-lyric:focus{
     box-shadow:0 6px 18px rgba(15,23,42,0.20),0 0 0 1px var(--accent);
   }
+  .lyric-affix-box{background:rgba(17,24,39,0.03);}
+  .btn-affix-tog.has-val{color:var(--green);border-color:rgba(31,159,108,0.38);background:rgba(31,159,108,0.10);}
 }
 
 @media (max-width: 1100px){
   .work-wrap{flex-direction:column;}
-  .top-area{flex:1 1 42%;width:auto;min-width:0;min-height:280px;}
+  .top-area{flex:1 1 42%;width:auto;min-width:0;min-height:260px;}
   .work-right{flex:1 1 58%;}
   .split-x,.split-y,.preview-grip{display:none;}
   .work-wrap.swap .top-area,.work-wrap.swap .work-right{order:0;}
-  .bottom-area{grid-template-columns:1fr;grid-template-rows:minmax(320px,1fr) minmax(320px,1fr);}
-  .kbd-toolbar{grid-template-columns:1fr;}
+  .bottom-area{flex:1;min-height:260px;}
+  .ribbon-panel.on,.rb-dual-grid{flex-wrap:wrap;}
+  .rb-group,.rb-dual-col{border-right:none;padding-right:0;}
   .tool-grid{grid-template-columns:1fr;}
-  .kbd-main{grid-template-columns:1fr;}
-  .kbd-actions{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .kbd-func-grid{grid-template-columns:1fr;}
-  .dual-picks{grid-template-columns:repeat(6,minmax(0,1fr));}
 }
 
 @media (max-width: 760px){
   .topbar{align-items:flex-start;flex-direction:column;}
   .topbar-tabs{margin-left:0;justify-content:flex-start;}
-  .top-area{padding:12px 12px 8px;}
-  .bottom-area{padding:0 12px 12px;gap:12px;}
-  .top-panel,.seg-pane,.kbd-pane{border-radius:14px;}
-  .mid-bar{padding:10px 12px;}
-  .kbd-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .dual-actions{grid-template-columns:1fr;}
+  .top-area{padding:8px;}
+  .bottom-area{padding:0 8px 8px;}
+  .top-panel,.seg-pane,.kbd-pane{border-radius:12px;}
+  .mid-bar{padding:6px 10px;}
+  .ribbon-head,.ribbon-body{padding-left:10px;padding-right:10px;}
 }
 </style>
 </head>
@@ -816,6 +859,255 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
       <button class="import-cancel" onclick="closeImport()">取消</button>
     </div>
   </div>
+</div>
+
+<div class="ribbon-shell" id="ribbonShell">
+  <div class="ribbon-head">
+    <button class="rb-tab on" type="button" data-ribbon="basic" onclick="setRibbonTab('basic',true)">常用打谱</button>
+    <button class="rb-tab" type="button" data-ribbon="expr" onclick="setRibbonTab('expr',true)">小节 · 跳转</button>
+    <button class="rb-tab" type="button" data-ribbon="dual" onclick="setRibbonTab('dual',true)">双行叠音 <span class="shortcut">/</span></button>
+    <div class="rb-head-right">
+      <button class="rb-mini-btn" id="ribbonHintBtn" type="button" onclick="toggleRibbonHints()" title="展开/收起键盘快捷键参考">? 快捷键</button>
+      <button class="rb-mini-btn" id="ribbonCollapseBtn" type="button" onclick="toggleRibbonCollapse()" title="收起/展开上方功能栏，留出更多打谱高度">收起功能栏 ▴</button>
+    </div>
+  </div>
+  <div class="ribbon-body" id="ribbonBody">
+    <div class="ribbon-panel on" id="rb-panel-basic">
+      <div class="rb-group">
+        <div class="rb-numpad">
+          <button class="kbd-btn" onclick="inputNote(1)">1</button>
+          <button class="kbd-btn" onclick="inputNote(2)">2</button>
+          <button class="kbd-btn" onclick="inputNote(3)">3</button>
+          <button class="kbd-btn" onclick="inputNote(4)">4</button>
+          <button class="kbd-btn" onclick="inputNote(5)">5</button>
+          <button class="kbd-btn" onclick="inputNote(6)">6</button>
+          <button class="kbd-btn" onclick="inputNote(7)">7</button>
+          <button class="kbd-btn rb-zero" onclick="inputNote(0)" title="休止符 0">0休</button>
+        </div>
+        <div class="rb-group-lbl">音符</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn" id="oct-low2" onclick="setOct('low2')">低2</button>
+            <button class="kbd-btn" id="oct-low1" onclick="setOct('low1')">低1</button>
+            <button class="kbd-btn on" id="oct-mid" onclick="setOct('mid')">中</button>
+            <button class="kbd-btn" id="oct-high1" onclick="setOct('high1')">高1</button>
+            <button class="kbd-btn" id="oct-high2" onclick="setOct('high2')">高2</button>
+            <span class="rb-sep"></span>
+            <button class="kbd-btn on" id="mode-insert" onclick="setInputMode('insert')">插入<span class="shortcut">I</span></button>
+            <button class="kbd-btn" id="mode-overwrite" onclick="setInputMode('overwrite')">覆盖<span class="shortcut">O</span></button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn" id="dur-whole" onclick="setDur('whole')">全<span class="shortcut">Q</span></button>
+            <button class="kbd-btn" id="dur-half" onclick="setDur('half')">½<span class="shortcut">W</span></button>
+            <button class="kbd-btn on" id="dur-quarter" onclick="setDur('quarter')">¼<span class="shortcut">E</span></button>
+            <button class="kbd-btn" id="dur-eighth" onclick="setDur('eighth')">⅛<span class="shortcut">R</span></button>
+            <button class="kbd-btn" id="dur-16th" onclick="setDur('16th')">¹⁄₁₆<span class="shortcut">T</span></button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">八度 · 音值 · 模式</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="inputSpecial('-')" title="延音横线 (\)">— 延<span class="shortcut">\\</span></button>
+            <button class="kbd-btn" id="dot-btn" onclick="toggleDot()">· 附 关<span class="shortcut">,</span></button>
+            <button class="kbd-btn" id="fermata-btn" onclick="toggleFermata()">𝄐 延 关<span class="shortcut">F</span></button>
+            <button class="kbd-btn" id="grace-btn" onclick="toggleGrace()" title="前倚音：开启后点数字 1-7 再点主音，或先选主音再开启点数字挂上倚音">⌒ 倚 关<span class="shortcut">G</span></button>
+            <button class="kbd-btn" onclick="appendTok(buildSpacerTok())">␣ 空</button>
+            <button class="kbd-btn" onclick="toggleCueParenSelected()" style="color:var(--accent2);border-color:rgba(124,106,247,0.35);" title="给选中音符加/去提示括号 (5)（若是双音 0/5 则切换为 0/(5)）">(音) 括</button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn" id="acc-sharp" onclick="setAccidental('#')">♯ 升<span class="shortcut">K</span></button>
+            <button class="kbd-btn" id="acc-flat" onclick="setAccidental('b')">♭ 降<span class="shortcut">J</span></button>
+            <button class="kbd-btn" id="acc-natural" onclick="setAccidental('=')">♮ 还原<span class="shortcut">H</span></button>
+            <button class="kbd-btn" onclick="setAccidental('')">清</button>
+            <span class="rb-sep"></span>
+            <button class="kbd-btn" onclick="appendTok('|')">| 小节<span class="shortcut">B</span></button>
+            <button class="kbd-btn" onclick="appendTok('||')">|| 双节<span class="shortcut">M</span></button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">基础符号 · 变音 · 小节</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn slur-btn" id="slur-btn" onclick="toggleSlur()">( ) 连音<span class="shortcut">S</span></button>
+            <button class="kbd-btn slur-btn" onclick="appendTok('~')" title="双连音线：插在两个音之间">~ 双连<span class="shortcut">N</span></button>
+            <button class="kbd-btn slur-btn" id="t3-btn" onclick="toggleTuplet(3)">3连</button>
+            <button class="kbd-btn slur-btn" id="t5-btn" onclick="toggleTuplet(5)">5连</button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn slur-btn" id="xslur-btn" onclick="toggleXSlur()">跨线开<span class="shortcut">D</span></button>
+            <button class="kbd-btn slur-btn" onclick="closeXSlur()">跨线结<span class="shortcut">X</span></button>
+            <button class="kbd-btn" onclick="appendTok('!')" title="断梁：让前后下划线音符不连成一梁（严格对位；不占音位、不用写 @）">! 断梁</button>
+            <button class="kbd-btn" onclick="appendInlineTimeSignToken()">拍号</button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">连音 · 记号</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn action" onclick="deleteSelected()">⌫ 删</button>
+            <button class="kbd-btn action" onclick="undoAction()">↩ 撤</button>
+            <button class="kbd-btn action" onclick="clearN()">✕ 清</button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="copySeg()" style="color:var(--green);border-color:rgba(106,242,168,0.25);" title="复制整格 (Alt+C)">复制格</button>
+            <button class="kbd-btn" onclick="pasteSeg()" style="color:var(--green);border-color:rgba(106,242,168,0.25);" title="粘贴到后面 (Alt+V)">粘贴格</button>
+            <button class="kbd-btn" onclick="pasteSegReplace()" style="color:var(--green);border-color:rgba(106,242,168,0.25);" title="覆盖当前格 (Alt+R)">覆盖格</button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">格编辑</div>
+      </div>
+    </div>
+
+    <div class="ribbon-panel" id="rb-panel-expr">
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <span class="tie-span-control">
+              <button class="kbd-btn slur-btn" onclick="appendSpanTie()" title="按右侧数字向前连接音位；Shift+N 使用相同数字">⌒ 跨音连<span class="shortcut">⇧N</span></button>
+              <label class="tie-span-picker">往前 <input id="tie-span" class="tie-span-input" type="number" min="1" step="1" required value="2" inputmode="numeric" aria-label="往前连接音位数" aria-describedby="tie-span-hint" oninput="setTieSpan()" style="padding:3px 4px;width:42px;"> 音位</label>
+            </span>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn slur-btn" id="grace-btn-2" onclick="toggleGrace()">⌒ 倚音 关<span class="shortcut">G</span></button>
+            <span class="tie-span-hint" id="tie-span-hint" style="margin-top:0;">延音横线算音位；空格/小节线不计</span>
+          </div>
+        </div>
+        <div class="rb-group-lbl">跨音连音 · 倚音</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="appendTok('|:')">|: 反复开</button>
+            <button class="kbd-btn" onclick="appendTok(':|')">:| 反复结</button>
+            <button class="kbd-btn" onclick="appendTok('|:|')">|:| 反复段</button>
+            <button class="kbd-btn" onclick="appendTok('||/')">||/ 终止</button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="appendTok('[v1')" style="color:var(--accent2);border-color:rgba(124,106,247,0.3);">1. 房开</button>
+            <button class="kbd-btn" onclick="appendTok('[v2')" style="color:var(--accent2);border-color:rgba(124,106,247,0.3);">2. 房开</button>
+            <button class="kbd-btn" onclick="appendCustomVolta()" style="color:var(--accent2);border-color:rgba(124,106,247,0.3);">自定义房</button>
+            <button class="kbd-btn" onclick="appendTok(']v')" style="color:var(--accent2);border-color:rgba(124,106,247,0.3);">房结</button>
+            <button class="kbd-btn" onclick="appendCustomToken()" style="color:var(--green);border-color:rgba(106,242,168,0.28);" title="插入自定义 token（如 0/(5)）">自定义Tok</button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">反复小节 · 房子线</div>
+      </div>
+      <div class="rb-group">
+        <div class="rb-group-rows">
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="appendNavTok('fine')" title="曲终：终止线 + Fine，挂在小节线处">Fine 曲终</button>
+            <button class="kbd-btn" onclick="appendNavTok('dc')" title="D.C. 从头反复，挂在小节线处">D.C. 从头</button>
+            <button class="kbd-btn" onclick="appendNavTok('ds')" title="D.S. 回到记号，挂在小节线处">D.S. 大反复</button>
+            <button class="kbd-btn" onclick="appendNavTok('coda')" title="Coda 尾声记号，挂在小节线处">Coda 尾声</button>
+            <button class="kbd-btn" onclick="appendNavTok('segno')" title="Segno 记号，挂在小节线处">Segno 记号</button>
+          </div>
+          <div class="rb-group-row">
+            <button class="kbd-btn" onclick="appendTok('*fine')" title="Fine 挂在前一个音正上方，不占音位">Fine 挂音</button>
+            <button class="kbd-btn" onclick="appendTok('*dc')" title="D.C. 挂在前一个音正上方，不占音位">D.C. 挂音</button>
+            <button class="kbd-btn" onclick="appendTok('*ds')" title="D.S. 挂在前一个音正上方，不占音位">D.S. 挂音</button>
+            <button class="kbd-btn" onclick="appendTok('*coda')" title="Coda 挂在前一个音正上方，不占音位">Coda 挂音</button>
+            <button class="kbd-btn" onclick="appendTok('*segno')" title="Segno 挂在前一个音正上方，不占音位">Segno 挂音</button>
+          </div>
+        </div>
+        <div class="rb-group-lbl">曲终 · 反复跳转记号</div>
+      </div>
+    </div>
+
+    <div class="ribbon-panel" id="rb-panel-dual">
+      <div class="rb-dual-grid">
+        <div class="rb-dual-col">
+          <div class="dual-row-top">
+            <span class="dual-row-tag">上行</span>
+            <input id="dual-top" class="dual-inp" placeholder="如 1 或 0">
+            <button class="dual-clear dual-paren-btn" type="button" onclick="toggleDualRowParen('top')" title="包裹或取消括弧提示音 (音)">( )</button>
+            <button class="dual-clear" onclick="clearDualRow('top')">清</button>
+          </div>
+          <div class="dual-picks">
+            <button class="dual-pick" onclick="dualPick('top','1')">1</button>
+            <button class="dual-pick" onclick="dualPick('top','2')">2</button>
+            <button class="dual-pick" onclick="dualPick('top','3')">3</button>
+            <button class="dual-pick" onclick="dualPick('top','4')">4</button>
+            <button class="dual-pick" onclick="dualPick('top','5')">5</button>
+            <button class="dual-pick" onclick="dualPick('top','6')">6</button>
+            <button class="dual-pick" onclick="dualPick('top','7')">7</button>
+            <button class="dual-pick" onclick="dualPick('top','0')">0</button>
+            <button class="dual-pick" onclick="dualPick('top','sp')">sp</button>
+            <button class="dual-pick" onclick="dualPick('top','-')">-</button>
+          </div>
+        </div>
+        <div class="rb-dual-col">
+          <div class="dual-row-top">
+            <span class="dual-row-tag">下行</span>
+            <input id="dual-bot" class="dual-inp" placeholder="如 5 或 (5)">
+            <button class="dual-clear dual-paren-btn" type="button" onclick="toggleDualRowParen('bot')" title="包裹或取消括弧提示音，如把 5 变成 (5)（配合上行 0 即 0/(5)）">( )</button>
+            <button class="dual-clear" onclick="clearDualRow('bot')">清</button>
+          </div>
+          <div class="dual-picks">
+            <button class="dual-pick" onclick="dualPick('bot','1')">1</button>
+            <button class="dual-pick" onclick="dualPick('bot','2')">2</button>
+            <button class="dual-pick" onclick="dualPick('bot','3')">3</button>
+            <button class="dual-pick" onclick="dualPick('bot','4')">4</button>
+            <button class="dual-pick" onclick="dualPick('bot','5')">5</button>
+            <button class="dual-pick" onclick="dualPick('bot','6')">6</button>
+            <button class="dual-pick" onclick="dualPick('bot','7')">7</button>
+            <button class="dual-pick" onclick="dualPick('bot','0')">0</button>
+            <button class="dual-pick" onclick="dualPick('bot','sp')">sp</button>
+            <button class="dual-pick" onclick="dualPick('bot','-')">-</button>
+          </div>
+        </div>
+        <div class="rb-dual-col">
+          <div class="dual-tools">
+            <strong id="dual-mode-stat" style="font-size:10px;color:var(--ink2);margin-right:4px;">4分</strong>
+            <button class="dual-tool on" id="dual-dur-quarter" onclick="setDualDur('quarter')">4分</button>
+            <button class="dual-tool" id="dual-dur-eighth" onclick="setDualDur('eighth')">8分</button>
+            <button class="dual-tool" id="dual-dur-16th" onclick="setDualDur('16th')">16分</button>
+            <button class="dual-tool" id="dual-dot-btn" onclick="toggleDualDot()">附点</button>
+            <button class="dual-tool" id="dual-fermata-btn" onclick="toggleDualFermata()">延长号</button>
+          </div>
+          <div class="dual-actions">
+            <span class="dual-preview">预览 <code id="dual-preview">1/5</code></span>
+            <button class="dual-action main" onclick="insertDualToken()">插入双行</button>
+            <button class="dual-action" onclick="clearDualBuilder()">重置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kbd-hintline rb-hints" id="ribbonHints">
+      <span><kbd>\\</kbd> 延音</span>
+      <span><kbd>,</kbd> 附点</span>
+      <span><kbd>F</kbd> 延长号</span>
+      <span><kbd>G</kbd> 倚音</span>
+      <span><kbd>B</kbd> 小节线</span>
+      <span><kbd>M</kbd> 双小节</span>
+      <span><kbd>/</kbd> 双行面板</span>
+      <span><kbd>I / O</kbd> 插入 / 覆盖</span>
+      <span><kbd>↑ / ↓</kbd> 八度</span>
+      <span><kbd>Alt+C/V/R</kbd> 格子复制 / 粘贴 / 覆盖</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── 状态 + 位置条 ── -->
+<div class="mid-bar">
+  <span class="mid-pill accent"><strong id="statusLoc">点击下面格子开始编辑</strong></span>
+  <span class="mid-pill">音符 <strong id="is-total">0</strong></span>
+  <span class="mid-pill">八度 <strong id="is-oct">中</strong></span>
+  <span class="mid-pill">时值 <strong id="is-dur">4分</strong></span>
+  <span class="mid-pill" id="is-dot-pill">附点 <strong id="is-dot">关</strong></span>
+  <span class="mid-pill" id="is-fermata-pill">延长号 <strong id="is-fermata">关</strong></span>
+  <span class="mid-pill" id="is-grace-pill">倚音 <strong id="is-grace">关</strong></span>
+  <span class="mid-pill accent">房子线 <strong id="is-volta">无</strong></span>
+  <span class="mid-pill warn">选区 <strong id="is-select">0</strong></span>
+  <span class="mid-pill">剪贴板 <strong id="is-clip">空</strong></span>
+  <span class="mid-sel" id="statusSel"></span>
+  <span class="mid-tip" id="statusTip"></span>
 </div>
 
 <div class="work-wrap">
@@ -906,22 +1198,6 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
 
 <div class="split-x" id="splitX" title="拖动调整预览 / 编辑区宽度"></div>
 <div class="work-right">
-<!-- ── 中间状态 + 位置栏 ── -->
-<div class="mid-bar">
-  <span class="mid-pill accent"><strong id="statusLoc">点击左边格子开始编辑</strong></span>
-  <span class="mid-pill">音符 <strong id="is-total">0</strong></span>
-  <span class="mid-pill">八度 <strong id="is-oct">中</strong></span>
-  <span class="mid-pill">时值 <strong id="is-dur">4分</strong></span>
-  <span class="mid-pill" id="is-dot-pill">附点 <strong id="is-dot">关</strong></span>
-  <span class="mid-pill" id="is-fermata-pill">延长号 <strong id="is-fermata">关</strong></span>
-  <span class="mid-pill" id="is-grace-pill">倚音 <strong id="is-grace">关</strong></span>
-  <span class="mid-pill accent">房子线 <strong id="is-volta">无</strong></span>
-  <span class="mid-pill warn">选区 <strong id="is-select">0</strong></span>
-  <span class="mid-pill">剪贴板 <strong id="is-clip">空</strong></span>
-  <span class="mid-sel" id="statusSel"></span>
-  <span class="mid-tip" id="statusTip"></span>
-</div>
-
 <div class="bottom-area">
   <div class="seg-pane">
     <datalist id="secLabelPresets">
@@ -955,229 +1231,6 @@ body.mt-resizing,body.mt-resizing *{user-select:none !important;}
     <button class="add-sec-btn" onclick="addSection()">+ 新增段落</button>
     <button class="add-sec-btn" onclick="openBulkLyric()" style="color:var(--accent2);border-color:rgba(124,106,247,0.3);">⌨ 批量填歌词</button>
   </div>
-
-  <div class="split-y" id="splitY" title="拖动调整段落 / 键盘高度"></div>
-
-  <div class="kbd-pane">
-    <div class="kbd-toolbar">
-      <div>
-        <div>
-          <div class="kbd-label">八度 <span style="color:var(--ink3);font-size:7px;">↑ ↓</span></div>
-          <div class="kbd-row">
-            <button class="kbd-btn" id="oct-low2" onclick="setOct('low2')" style="padding:7px 8px;min-width:34px;font-size:11px;">低2</button>
-            <button class="kbd-btn" id="oct-low1" onclick="setOct('low1')" style="padding:7px 8px;min-width:34px;font-size:11px;">低1</button>
-            <button class="kbd-btn on" id="oct-mid"  onclick="setOct('mid')"  style="padding:7px 8px;min-width:34px;font-size:11px;">中</button>
-            <button class="kbd-btn" id="oct-high1" onclick="setOct('high1')" style="padding:7px 8px;min-width:34px;font-size:11px;">高1</button>
-            <button class="kbd-btn" id="oct-high2" onclick="setOct('high2')" style="padding:7px 8px;min-width:34px;font-size:11px;">高2</button>
-          </div>
-        </div>
-      </div>
-      <div>
-        <div class="kbd-label">音值 <span style="color:var(--ink3);font-size:7px;">Q W E R T</span></div>
-        <div class="kbd-row">
-          <button class="kbd-btn" id="dur-whole" onclick="setDur('whole')" style="padding:8px 10px;min-width:42px;font-size:11px;">全<span class="shortcut">Q</span></button>
-          <button class="kbd-btn" id="dur-half" onclick="setDur('half')" style="padding:8px 10px;min-width:42px;font-size:11px;">½<span class="shortcut">W</span></button>
-          <button class="kbd-btn on" id="dur-quarter" onclick="setDur('quarter')" style="padding:8px 10px;min-width:42px;font-size:11px;">¼<span class="shortcut">E</span></button>
-          <button class="kbd-btn" id="dur-eighth" onclick="setDur('eighth')" style="padding:8px 10px;min-width:42px;font-size:11px;">⅛<span class="shortcut">R</span></button>
-          <button class="kbd-btn" id="dur-16th" onclick="setDur('16th')" style="padding:8px 10px;min-width:42px;font-size:11px;">¹⁄₁₆<span class="shortcut">T</span></button>
-        </div>
-      </div>
-      <div>
-          <div class="kbd-label">输入模式 <span style="color:var(--ink3);font-size:7px;">I / O</span></div>
-          <div class="kbd-row">
-            <button class="kbd-btn on" id="mode-insert" onclick="setInputMode('insert')" style="padding:7px 10px;font-size:10px;">插入 I</button>
-            <button class="kbd-btn" id="mode-overwrite" onclick="setInputMode('overwrite')" style="padding:7px 10px;font-size:10px;">覆盖 O</button>
-          </div>
-        </div>
-    </div>
-
-    <div class="kbd-main">
-      <div class="kbd-note-panel">
-        <div class="kbd-label">音符</div>
-        <div class="numpad">
-          <button class="kbd-btn" onclick="inputNote(1)">1</button>
-          <button class="kbd-btn" onclick="inputNote(2)">2</button>
-          <button class="kbd-btn" onclick="inputNote(3)">3</button>
-          <button class="kbd-btn" onclick="inputNote(4)">4</button>
-          <button class="kbd-btn" onclick="inputNote(5)">5</button>
-          <button class="kbd-btn" onclick="inputNote(6)">6</button>
-          <button class="kbd-btn" onclick="inputNote(7)" style="grid-column:span 3;max-width:44px;">7</button>
-        </div>
-        <button class="kbd-btn zero" onclick="inputNote(0)">0 休止</button>
-      </div>
-
-      <div class="kbd-func-panel">
-        <div class="kbd-func-grid">
-          <div class="kbd-group">
-            <div class="kbd-label">基础符号</div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="inputSpecial('-')" style="padding:6px 8px;">— 延音<span class="shortcut">\\</span></button>
-              <button class="kbd-btn" id="dot-btn" onclick="toggleDot()" style="padding:6px 8px;">· 附点 关<span class="shortcut">,</span></button>
-              <button class="kbd-btn" id="fermata-btn" onclick="toggleFermata()" style="padding:6px 8px;">𝄐 延长号 关<span class="shortcut">F</span></button>
-              <button class="kbd-btn" id="grace-btn" onclick="toggleGrace()" title="前倚音：开启后点击数字 1-7（可配合八度/升降/8分或16分，默认16分双下划线），再点主音即自动合成 {1__}3；也可先点选已有主音再开启点数字直接挂上倚音" style="padding:6px 8px;">⌒ 倚音 关<span class="shortcut">G</span></button>
-              <button class="kbd-btn" onclick="appendTok(buildSpacerTok())" style="padding:6px 8px;">␣ 空格<span class="shortcut">Space</span></button>
-            </div>
-          </div>
-          <div class="kbd-group">
-            <div class="kbd-label">临时记号</div>
-            <div class="kbd-row">
-              <button class="kbd-btn" id="acc-sharp" onclick="setAccidental('#')" style="padding:6px 10px;">♯ 升<span class="shortcut">K</span></button>
-              <button class="kbd-btn" id="acc-flat" onclick="setAccidental('b')" style="padding:6px 10px;">♭ 降<span class="shortcut">J</span></button>
-              <button class="kbd-btn" id="acc-natural" onclick="setAccidental('=')" style="padding:6px 10px;">♮ 还原<span class="shortcut">H</span></button>
-              <button class="kbd-btn" onclick="setAccidental('')" style="padding:6px 8px;">清除</button>
-            </div>
-          </div>
-          <div class="kbd-group">
-            <div class="kbd-label">小节线 · 反复</div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendTok('|')" style="padding:6px 8px;">| 小节线<span class="shortcut">B</span></button>
-              <button class="kbd-btn" onclick="appendTok('||')" style="padding:6px 8px;">|| 双小节<span class="shortcut">M</span></button>
-              <button class="kbd-btn" onclick="appendTok('!')" title="断梁：让前后下划线音符不连成一梁（严格对位；不占音位、不用写 @）" style="padding:6px 8px;">! 断梁<span class="shortcut">!</span></button>
-              <button class="kbd-btn" onclick="appendTok('||/')" style="padding:6px 8px;">||/ 终止线</button>
-              <button class="kbd-btn" onclick="appendTok('|:')" style="padding:6px 8px;">|: 反复开</button>
-              <button class="kbd-btn" onclick="appendTok(':|')" style="padding:6px 8px;">:| 反复结</button>
-              <button class="kbd-btn" onclick="appendTok('|:|')" style="padding:6px 8px;">|:| 反复段</button>
-            </div>
-          </div>
-          <div class="kbd-group">
-            <div class="kbd-label">导航记号　<span style="opacity:.6;font-weight:400;">左＝挂小节线　右＝挂音符上</span></div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendNavTok('fine')" title="曲终：终止线 + Fine，挂在小节线处" style="padding:6px 8px;flex:1 1 0;">Fine 曲终</button>
-              <button class="kbd-btn" onclick="appendTok('*fine')" title="Fine 画在前一个音符正上方：不画小节线、不占音位（chord/歌词不用补 @）" style="padding:6px 8px;flex:1 1 0;">Fine 挂音</button>
-            </div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendNavTok('dc')" title="D.C. 从头反复（Da Capo），挂在小节线处" style="padding:6px 8px;flex:1 1 0;">D.C. 从头</button>
-              <button class="kbd-btn" onclick="appendTok('*dc')" title="D.C. 画在前一个音符正上方：不画小节线、不占音位（chord/歌词不用补 @）" style="padding:6px 8px;flex:1 1 0;">D.C. 挂音</button>
-            </div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendNavTok('ds')" title="D.S. 回到记号（Dal Segno），挂在小节线处" style="padding:6px 8px;flex:1 1 0;">D.S. 大反复</button>
-              <button class="kbd-btn" onclick="appendTok('*ds')" title="D.S. 画在前一个音符正上方：不画小节线、不占音位（chord/歌词不用补 @）" style="padding:6px 8px;flex:1 1 0;">D.S. 挂音</button>
-            </div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendNavTok('coda')" title="Coda 尾声记号（大跳跃），挂在小节线处" style="padding:6px 8px;flex:1 1 0;">Coda 尾声</button>
-              <button class="kbd-btn" onclick="appendTok('*coda')" title="Coda 画在前一个音符正上方：不画小节线、不占音位（chord/歌词不用补 @）" style="padding:6px 8px;flex:1 1 0;">Coda 挂音</button>
-            </div>
-            <div class="kbd-row">
-              <button class="kbd-btn" onclick="appendNavTok('segno')" title="Segno 记号（配合 D.S. 使用），挂在小节线处" style="padding:6px 8px;flex:1 1 0;">Segno 记号</button>
-              <button class="kbd-btn" onclick="appendTok('*segno')" title="Segno 画在前一个音符正上方：不画小节线、不占音位（chord/歌词不用补 @）" style="padding:6px 8px;flex:1 1 0;">Segno 挂音</button>
-            </div>
-          </div>
-          <div class="kbd-group">
-            <div class="kbd-label">连音 · 连音符 · 拍号 · 倚音</div>
-            <div class="kbd-row">
-              <button class="kbd-btn slur-btn" id="grace-btn-2" onclick="toggleGrace()" title="前倚音：开启后点击数字 1-7（可配合八度/升降/8分或16分，默认16分双下划线），再点主音即自动合成 {1__}3；也可先点选已有主音再开启点数字直接挂上倚音" style="padding:6px 8px;">⌒ 倚音 关<span class="shortcut">G</span></button>
-              <button class="kbd-btn" onclick="appendInlineTimeSignToken()" style="padding:6px 8px;">拍号记号</button>
-              <button class="kbd-btn slur-btn" id="slur-btn" onclick="toggleSlur()" style="padding:6px 8px;">( ) 连音<span class="shortcut">[ / S</span></button>
-              <button class="kbd-btn slur-btn" onclick="appendTok('~')" title="双连音线：插在两个音之间，弧线连接左右相邻两音" style="padding:6px 8px;">⌒ 双连音<span class="shortcut">N</span></button>
-              <span class="tie-span-control">
-                <button class="kbd-btn slur-btn" onclick="appendSpanTie()" title="按右侧数字向前连接音位；Shift+N 使用相同数字" style="padding:6px 8px;">⌒ 跨音连<span class="shortcut">⇧N</span></button>
-                <label class="tie-span-picker">往前 <input id="tie-span" class="tie-span-input" type="number" min="1" step="1" required value="2" inputmode="numeric" aria-label="往前连接音位数" aria-describedby="tie-span-hint" oninput="setTieSpan()"> 音位</label>
-              </span>
-              <button class="kbd-btn slur-btn" id="xslur-btn" onclick="toggleXSlur()" style="padding:6px 8px;">跨线开<span class="shortcut">D</span></button>
-              <button class="kbd-btn slur-btn" onclick="closeXSlur()" style="padding:6px 8px;">跨线结<span class="shortcut">X</span></button>
-              <button class="kbd-btn slur-btn" id="t3-btn" onclick="toggleTuplet(3)" style="padding:6px 8px;">3连</button>
-              <button class="kbd-btn slur-btn" id="t5-btn" onclick="toggleTuplet(5)" style="padding:6px 8px;">5连</button>
-            </div>
-            <div class="tie-span-hint" id="tie-span-hint">延音横线也算音位；空格、小节线不计。连线在下一个音上收口。</div>
-          </div>
-        </div>
-        <div class="kbd-group">
-          <div class="kbd-label">房子线</div>
-          <div class="kbd-row">
-            <button class="kbd-btn" onclick="appendTok('[v1')" style="padding:6px 8px;color:var(--accent2);border-color:rgba(124,106,247,0.3);" title="插入第1房子线开始">1. 房开</button>
-            <button class="kbd-btn" onclick="appendTok('[v2')" style="padding:6px 8px;color:var(--accent2);border-color:rgba(124,106,247,0.3);" title="插入第2房子线开始">2. 房开</button>
-            <button class="kbd-btn" onclick="appendCustomVolta()" style="padding:6px 8px;color:var(--accent2);border-color:rgba(124,106,247,0.3);" title="插入自定义房子线开始">自定义房</button>
-            <button class="kbd-btn" onclick="appendTok(']v')" style="padding:6px 8px;color:var(--accent2);border-color:rgba(124,106,247,0.3);" title="插入房子线结束">房结</button>
-            <button class="kbd-btn" onclick="appendCustomToken()" style="padding:6px 8px;color:var(--green);border-color:rgba(106,242,168,0.25);" title="插入自定义 token（可输入双行 1/5）">自定义Tok</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="dual-builder">
-      <div class="dual-head">
-        <span>双行简谱可视化输入</span>
-        <strong id="dual-mode-stat">4分</strong>
-      </div>
-
-      <div class="dual-row">
-        <div class="dual-row-top">
-          <span class="dual-row-tag">上行</span>
-          <input id="dual-top" class="dual-inp" placeholder="例如 1 或 1' 或 sp">
-          <button class="dual-clear" onclick="clearDualRow('top')">清</button>
-        </div>
-        <div class="dual-picks">
-          <button class="dual-pick" onclick="dualPick('top','1')">1</button>
-          <button class="dual-pick" onclick="dualPick('top','2')">2</button>
-          <button class="dual-pick" onclick="dualPick('top','3')">3</button>
-          <button class="dual-pick" onclick="dualPick('top','4')">4</button>
-          <button class="dual-pick" onclick="dualPick('top','5')">5</button>
-          <button class="dual-pick" onclick="dualPick('top','6')">6</button>
-          <button class="dual-pick" onclick="dualPick('top','7')">7</button>
-          <button class="dual-pick" onclick="dualPick('top','0')">0</button>
-          <button class="dual-pick wide" onclick="dualPick('top','sp')">sp</button>
-          <button class="dual-pick wide" onclick="dualPick('top','-')">-</button>
-        </div>
-      </div>
-
-      <div class="dual-row">
-        <div class="dual-row-top">
-          <span class="dual-row-tag">下行</span>
-          <input id="dual-bot" class="dual-inp" placeholder="例如 5 或 5, 或 sp">
-          <button class="dual-clear" onclick="clearDualRow('bot')">清</button>
-        </div>
-        <div class="dual-picks">
-          <button class="dual-pick" onclick="dualPick('bot','1')">1</button>
-          <button class="dual-pick" onclick="dualPick('bot','2')">2</button>
-          <button class="dual-pick" onclick="dualPick('bot','3')">3</button>
-          <button class="dual-pick" onclick="dualPick('bot','4')">4</button>
-          <button class="dual-pick" onclick="dualPick('bot','5')">5</button>
-          <button class="dual-pick" onclick="dualPick('bot','6')">6</button>
-          <button class="dual-pick" onclick="dualPick('bot','7')">7</button>
-          <button class="dual-pick" onclick="dualPick('bot','0')">0</button>
-          <button class="dual-pick wide" onclick="dualPick('bot','sp')">sp</button>
-          <button class="dual-pick wide" onclick="dualPick('bot','-')">-</button>
-        </div>
-      </div>
-
-      <div class="dual-tools">
-        <button class="dual-tool on" id="dual-dur-quarter" onclick="setDualDur('quarter')">4分</button>
-        <button class="dual-tool" id="dual-dur-eighth" onclick="setDualDur('eighth')">8分</button>
-        <button class="dual-tool" id="dual-dur-16th" onclick="setDualDur('16th')">16分</button>
-        <button class="dual-tool" id="dual-dot-btn" onclick="toggleDualDot()">附点</button>
-        <button class="dual-tool" id="dual-fermata-btn" onclick="toggleDualFermata()">延长号</button>
-      </div>
-
-      <div class="dual-preview">预览 token: <code id="dual-preview">1/5</code></div>
-
-      <div class="dual-actions">
-        <button class="dual-action main" onclick="insertDualToken()">插入双行</button>
-        <button class="dual-action" onclick="clearDualBuilder()">重置面板</button>
-      </div>
-    </div>
-
-    <div class="kbd-actions">
-      <button class="kbd-btn action" onclick="deleteSelected()" style="padding:8px 10px;">⌫ 删除<span class="shortcut">Bksp</span></button>
-      <button class="kbd-btn action" onclick="undoAction()" style="padding:8px 10px;">↩ 撤销<span class="shortcut">⌘Z</span></button>
-      <button class="kbd-btn action" onclick="clearN()" style="padding:8px 10px;">✕ 清空</button>
-      <button class="kbd-btn" onclick="copySeg()" style="padding:8px 10px;color:var(--green);border-color:rgba(106,242,168,0.25);" title="复制整格 (Alt+C)">⬡ 复制格<span class="shortcut">Alt+C</span></button>
-      <button class="kbd-btn" onclick="pasteSeg()" style="padding:8px 10px;color:var(--green);border-color:rgba(106,242,168,0.25);" title="粘贴到后面 (Alt+V)">⬡ 粘贴格<span class="shortcut">Alt+V</span></button>
-      <button class="kbd-btn" onclick="pasteSegReplace()" style="padding:8px 10px;color:var(--green);border-color:rgba(106,242,168,0.25);" title="覆盖当前格 (Alt+R)">⬡ 覆盖格<span class="shortcut">Alt+R</span></button>
-    </div>
-
-    <div class="kbd-hintline">
-      <span><kbd>\</kbd> 延音</span>
-      <span><kbd>,</kbd> 附点</span>
-      <span><kbd>F</kbd> 延长号</span>
-      <span><kbd>G</kbd> 倚音</span>
-      <span><kbd>B</kbd> 小节线</span>
-      <span><kbd>M</kbd> 双小节</span>
-      <span><kbd>/</kbd> 双行面板</span>
-      <span><kbd>I / O</kbd> 插入 / 覆盖</span>
-      <span><kbd>↑ / ↓</kbd> 八度</span>
-      <span><kbd>Alt+C/V/R</kbd> 格子复制 / 粘贴 / 覆盖</span>
-    </div>
-  </div>
 </div><!-- bottom-area -->
 </div><!-- work-right -->
 </div><!-- work-wrap -->
@@ -1210,7 +1263,8 @@ var oct='mid', dur='quarter', dotOn=false, fermataOn=false, graceOn=false, slurO
 var tieSpanChoice=2;
 var MT_TIE_SPAN_KEY='mt_tie_span_v1';
 var dualDur='quarter', dualDot=false, dualFermata=false;
-var inlineDualTop='1', inlineDualBot='5';
+var inlineDualTop='1', inlineDualBot='5', lastInlineDualSide='bot';
+var affixOpenMap={};
 var accidental='';
 var inputMode='insert';
 var tokClipboard=[]; // 存 token 数组
@@ -4228,8 +4282,47 @@ function inlineShiftOct(step){
 function inlineApplyBasicToken(inp,key){
   if(/^[0-7]$/.test(key)){inp.value=buildTok(parseInt(key,10));return true;}
   if(key===' '){inp.value=buildSpacerTok();return true;}
+  if(key==='('||key===')'){inp.value=wrapUnwrapCueToken(inp.value);return true;}
   if(key==='\\\\' || key==='-'){inp.value='-';return true;}
   return false;
+}
+function wrapUnwrapCueToken(tok){
+  var t=String(tok||'').trim();
+  if(!t)return '';
+  var suf='';
+  if(t.slice(-1)==='^'){suf='^'+suf;t=t.slice(0,-1);}
+  if(t.slice(-2)==='__'){suf='__'+suf;t=t.slice(0,-2);}
+  else if(t.slice(-1)==='_'){suf='_'+suf;t=t.slice(0,-1);}
+  if(t.charAt(0)==='('&&t.slice(-1)===')'&&t.length>2&&t.indexOf('(',1)<0){
+    return t.slice(1,-1)+suf;
+  }
+  return '('+t+')'+suf;
+}
+function toggleDualRowParen(which){
+  var el=dualInput(which);
+  if(!el)return;
+  var nxt=wrapUnwrapCueToken(el.value);
+  if(nxt){el.value=nxt;refreshDualPreview();}
+}
+function toggleCueParenSelected(){
+  if(curSi<0){alert('请先点选一个音符（或把光标停在音符上）');return;}
+  var toks=getToks(),range=getSelRange();
+  var idx=(range&&range.lo>=0&&range.lo<toks.length)?range.lo:((curTok>=0&&curTok<toks.length)?curTok:(toks.length-1));
+  if(idx<0||idx>=toks.length){alert('当前格子里没有可加括号的音符');return;}
+  var tok=String(toks[idx]||'').trim();
+  if(!tok||!saIsDualAtom(tok)){alert('请选择音符或双音（如 5 或 0/5），小节线/圆滑线不支持提示括号');return;}
+  saveUndo();
+  var slash=tok.indexOf('/');
+  if(slash>=0&&slash===tok.lastIndexOf('/')){
+    var topPart=tok.slice(0,slash),botPart=tok.slice(slash+1);
+    toks[idx]=topPart+'/'+wrapUnwrapCueToken(botPart);
+  }else{
+    toks[idx]=wrapUnwrapCueToken(tok);
+  }
+  setToks(toks);
+  renderEditor(curSi,curLi);
+  reactivate();
+  updateInputState();
 }
 function insertInlineDualToken(si,li,gi,topRaw,botRaw,pt){
   var tok=buildInlineDualToken(topRaw,botRaw);
@@ -5067,10 +5160,15 @@ function buildSegTable(segs,si,li,pt){
     var slash=document.createElement('span');slash.className='slash';slash.textContent='/';
     var dinBot=document.createElement('input');dinBot.className='in';dinBot.placeholder='下';dinBot.value=inlineDualBot;
     dinBot.readOnly=true;
+    var dParenBtn=document.createElement('button');dParenBtn.className='tok-dual-paren';dParenBtn.type='button';dParenBtn.textContent='( )';
+    dParenBtn.title='给当前上行或下行音加/去括号提示 (5)（如把 0/5 切换为 0/(5)）';
     var dqbtn=document.createElement('button');dqbtn.className='btn';dqbtn.textContent='+双行';
-    [dinTop,dinBot].forEach(function(el){
-      el.addEventListener('click',function(e){e.stopPropagation();if(!isActive)focusSeg(si,li,gi,true,pt);});
+    [dinTop,dinBot].forEach(function(el,idx){
+      var side=idx===0?'top':'bot';
+      el.addEventListener('focus',function(){lastInlineDualSide=side;});
+      el.addEventListener('click',function(e){e.stopPropagation();lastInlineDualSide=side;if(!isActive)focusSeg(si,li,gi,true,pt);});
       el.addEventListener('keydown',function(e){
+        lastInlineDualSide=side;
         var k=e.key;
         if(k==='Enter'){
           e.preventDefault();e.stopPropagation();
@@ -5104,11 +5202,20 @@ function buildSegTable(segs,si,li,pt){
         }
       });
     });
+    dParenBtn.onclick=(function(dinTop,dinBot){return function(e){
+      e.preventDefault();e.stopPropagation();
+      var tgt=lastInlineDualSide==='top'?dinTop:dinBot;
+      var nxt=wrapUnwrapCueToken(tgt.value);
+      if(nxt){
+        tgt.value=nxt;
+        inlineDualTop=dinTop.value;inlineDualBot=dinBot.value;
+      }
+    };})(dinTop,dinBot);
     dqbtn.onclick=(function(si,li,pt,gi){return function(e){
       e.preventDefault();e.stopPropagation();
       insertInlineDualToken(si,li,gi,dinTop.value,dinBot.value,pt);
     };})(si,li,pt,gi);
-    dq.appendChild(dinTop);dq.appendChild(slash);dq.appendChild(dinBot);dq.appendChild(dqbtn);
+    dq.appendChild(dinTop);dq.appendChild(slash);dq.appendChild(dinBot);dq.appendChild(dParenBtn);dq.appendChild(dqbtn);
     tdN.appendChild(dq);
     var tsWrap=document.createElement('div');
     tsWrap.className='tok-meta-inline';
@@ -5206,15 +5313,23 @@ function renderEditor(onlySi,onlyLi,skipPreview){
         (hasSegs?'':'<span class="row-empty-tag">空行</span>')+
         '<label class="bold-toggle"><input type="checkbox" '+(line.bold?'checked':'')+' onchange="data['+si+'].lines['+li+'].bold=this.checked;schedulePreview('+si+','+li+')"> 副歌</label>'+
         '<input class="row-barno-inp" type="number" min="1" placeholder="小节号" title="可选：行首显示起始小节号 (barNo)" value="'+esc(barVal)+'" oninput="updateLineBarNo('+si+','+li+',this.value)">'+
+        '<button class="sec-btn btn-affix-tog'+(hasLyricAffixes(line)?' has-val':'')+'" type="button" data-affix-btn="'+si+'-'+li+'" onclick="toggleLineAffixBox('+si+','+li+')" title="编辑各段行首前缀 (如 (齐)1.) 与行尾提示 (如 (接唱第3段))">词前/词尾</button>'+
         (isMp
           ? ('<span class="part-parity-pill" data-parity="'+si+'-'+li+'"></span>'+
              '<button class="sec-btn" type="button" onclick="addPartTrack('+si+','+li+')">+ 声部</button>'+
+             '<button class="sec-btn" type="button" onclick="addPianoTracks('+si+','+li+')" title="一键添加钢琴右手 RH + 左手 LH（简谱隐藏、五线谱底部大谱表显示）">+ 钢琴</button>'+
              '<button class="sec-btn" type="button" onclick="convertToSingleVoice('+si+','+li+')" title="仅保留第一个声部还原为单声部">转单声部</button>')
           : ('<button class="sec-btn" type="button" onclick="convertToMultiPart('+si+','+li+')" title="升级为多声部合唱行">转多声部</button>'))+
         '<button class="sec-btn" onclick="moveLine('+si+','+li+',-1)" title="上移"'+(li===0?' disabled':'')+'>↑</button>'+
         '<button class="sec-btn" onclick="moveLine('+si+','+li+',1)" title="下移"'+(li===sec.lines.length-1?' disabled':'')+'>↓</button>'+
         '<button class="row-del" onclick="delLine('+si+','+li+')">✕</button>';
       rb.appendChild(rm);
+      var lineAffixKey=si+'-'+li;
+      var showLineAffix=(!isMp&&(hasLyricAffixes(line)||affixOpenMap[lineAffixKey]))||(isMp&&(hasLyricAffixes(line)||affixOpenMap[lineAffixKey]));
+      if(showLineAffix){
+        var segsRef=isMp?(line.parts[0]&&line.parts[0].segs||[]):line.segs;
+        rb.appendChild(buildLyricAffixBox(line,segsRef,si,li,lineAffixKey));
+      }
       if(isMp){
         updateParityBadgeEl(rm.querySelector('.part-parity-pill'),line);
         line.parts.forEach(function(part,pi){
@@ -5245,6 +5360,13 @@ function renderEditor(onlySi,onlyLi,skipPreview){
             pr.group=(this.value==='solo'||this.value==='piano')?this.value:'choir';
             schedulePreview(si,li);
           };})(si,li,pi);
+          var partAffixKey=si+'-'+li+'-p'+pi;
+          var bPartAff=document.createElement('button');
+          bPartAff.className='sec-btn btn-affix-tog'+(hasLyricAffixes(part)?' has-val':'');
+          bPartAff.type='button';bPartAff.textContent='词前/词尾';
+          bPartAff.setAttribute('data-affix-btn',partAffixKey);
+          bPartAff.title='编辑本声部各段词前 / 词尾（JSON 导出保留）';
+          bPartAff.onclick=(function(k,si,li){return function(){toggleAffixBox(k,si,li);};})(partAffixKey,si,li);
           var spacer=document.createElement('span');spacer.style.flex='1';
           var bUp=document.createElement('button');bUp.className='sec-btn';bUp.type='button';bUp.textContent='↑';bUp.title='声部上移';
           if(pi===0)bUp.disabled=true;
@@ -5255,8 +5377,11 @@ function renderEditor(onlySi,onlyLi,skipPreview){
           var bDel=document.createElement('button');bDel.className='sec-btn del';bDel.type='button';bDel.textContent='✕';bDel.title='删除声部';
           if(line.parts.length<=1)bDel.disabled=true;
           bDel.onclick=(function(si,li,pi){return function(){delPartTrack(si,li,pi);};})(si,li,pi);
-          th.appendChild(pinp);th.appendChild(grpSel);th.appendChild(spacer);th.appendChild(bUp);th.appendChild(bDn);th.appendChild(bDel);
+          th.appendChild(pinp);th.appendChild(grpSel);th.appendChild(bPartAff);th.appendChild(spacer);th.appendChild(bUp);th.appendChild(bDn);th.appendChild(bDel);
           trk.appendChild(th);
+          if(hasLyricAffixes(part)||affixOpenMap[partAffixKey]){
+            trk.appendChild(buildLyricAffixBox(part,part.segs,si,li,partAffixKey));
+          }
           trk.appendChild(buildSegTable(part.segs,si,li,pi));
           rb.appendChild(trk);
         });
@@ -5348,6 +5473,81 @@ function delLine(si,li){
   sectionLabels.forEach(function(lb){if(lb.sec===si&&lb.line>li)lb.line--;});
   if(curSi===si&&curLi===li){curSi=-1;curLi=-1;curPt=-1;curGi=-1;}
   renderEditor();
+}
+function hasLyricAffixes(obj){
+  if(!obj)return false;
+  return (Array.isArray(obj.lyricPrefix)&&obj.lyricPrefix.some(Boolean))||
+    (Array.isArray(obj.lyricSuffix)&&obj.lyricSuffix.some(Boolean));
+}
+function maxSegLyricCount(segs){
+  var m=0;
+  (segs||[]).forEach(function(sg){m=Math.max(m,songLyricKeys(sg).length);});
+  return m;
+}
+function pruneAffixArray(arr){
+  if(!Array.isArray(arr))return null;
+  var out=arr.map(function(v){return String(v||'');});
+  while(out.length&&!out[out.length-1].trim())out.pop();
+  return out.some(function(v){return !!v.trim();})?out:null;
+}
+function toggleAffixBox(key,si,li){
+  affixOpenMap[key]=!affixOpenMap[key];
+  renderEditor(si,li,true);
+}
+function toggleLineAffixBox(si,li){
+  toggleAffixBox(si+'-'+li,si,li);
+}
+function buildLyricAffixBox(targetObj,segsArr,si,li,mapKey){
+  var box=document.createElement('div');box.className='lyric-affix-box';
+  var count=Math.max(
+    1,
+    maxSegLyricCount(segsArr),
+    Array.isArray(targetObj.lyricPrefix)?targetObj.lyricPrefix.length:0,
+    Array.isArray(targetObj.lyricSuffix)?targetObj.lyricSuffix.length:0
+  );
+  var rowsWrap=document.createElement('div');rowsWrap.style.cssText='display:flex;flex-direction:column;gap:4px;';
+  box.appendChild(rowsWrap);
+  function syncBtn(){
+    var btn=document.querySelector('[data-affix-btn="'+mapKey+'"]');
+    if(btn)btn.classList.toggle('has-val',hasLyricAffixes(targetObj));
+  }
+  function updateAffix(field,idx,val){
+    var arr=Array.isArray(targetObj[field])?targetObj[field].slice():[];
+    while(arr.length<=idx)arr.push('');
+    arr[idx]=val;
+    var pruned=pruneAffixArray(arr);
+    if(pruned)targetObj[field]=pruned;
+    else delete targetObj[field];
+    syncBtn();
+    schedulePreview(si,li);
+  }
+  function addRow(idx){
+    var r=document.createElement('div');r.className='affix-row';
+    var tag=document.createElement('span');tag.className='affix-idx';tag.textContent='第'+(idx+1)+'段';
+    var pre=document.createElement('input');pre.className='affix-inp';pre.placeholder='词前 如 (齐)1.';
+    pre.value=(Array.isArray(targetObj.lyricPrefix)&&targetObj.lyricPrefix[idx])||'';
+    pre.oninput=function(){updateAffix('lyricPrefix',idx,this.value);};
+    var suf=document.createElement('input');suf.className='affix-inp';suf.placeholder='词尾 如 (接唱第3段)';
+    suf.value=(Array.isArray(targetObj.lyricSuffix)&&targetObj.lyricSuffix[idx])||'';
+    suf.oninput=function(){updateAffix('lyricSuffix',idx,this.value);};
+    r.appendChild(tag);r.appendChild(pre);r.appendChild(suf);
+    rowsWrap.appendChild(r);
+  }
+  for(var i=0;i<count;i++)addRow(i);
+  var foot=document.createElement('div');
+  var addBtn=document.createElement('button');addBtn.className='btn-add-seg';addBtn.type='button';
+  addBtn.textContent='+ 加一段';addBtn.style.marginTop='0';
+  addBtn.onclick=function(){addRow(count);count++;};
+  foot.appendChild(addBtn);box.appendChild(foot);
+  return box;
+}
+function addPianoTracks(si,li){
+  var ln=data[si]&&data[si].lines[li];
+  if(!ln||!choralIsMultiPartLine(ln))return;
+  saveUndo();
+  ln.parts.push({part:'RH',group:'piano',segs:[{chord:'',n:'',lyric:''}]});
+  ln.parts.push({part:'LH',group:'piano',segs:[{chord:'',n:'',lyric:''}]});
+  renderEditor(si,li);
 }
 function updateLineBarNo(si,li,val){
   var ln=data[si]&&data[si].lines[li];if(!ln)return;
@@ -7295,6 +7495,8 @@ function serializePartObj(part){
   if(part.group==='solo'||part.group==='piano')out.group=part.group;
   if(part.clef)out.clef=part.clef;
   if(typeof part.octaveShift==='number')out.octaveShift=part.octaveShift;
+  if(Array.isArray(part.lyricPrefix)&&part.lyricPrefix.length)out.lyricPrefix=part.lyricPrefix.slice();
+  if(Array.isArray(part.lyricSuffix)&&part.lyricSuffix.length)out.lyricSuffix=part.lyricSuffix.slice();
   var segs=Array.isArray(part.segs)?part.segs:[flatPartToSeg(part)];
   if(segs.length===1&&!segIsLabelBlock(segs[0])&&segIsRenderableBlock(segs[0])){
     var s=segs[0];
@@ -7533,6 +7735,7 @@ document.addEventListener('keydown',function(e){
   }
   if(k==='/' || k==='／'){
     e.preventDefault();
+    if(typeof setRibbonTab==='function')setRibbonTab('dual',true);
     var dualTop=document.getElementById('dual-top');
     if(dualTop){dualTop.focus();dualTop.select();}
     else appendCustomToken();
@@ -7611,6 +7814,8 @@ function doImport(){
             var mp={part:p.part||'',group:ng,segs:Array.isArray(p.segs)?p.segs.filter(keepSeg):[flatPartToSeg(p)]};
             if(p.clef)mp.clef=p.clef;
             if(typeof p.octaveShift==='number')mp.octaveShift=p.octaveShift;
+            if(Array.isArray(p.lyricPrefix)&&p.lyricPrefix.length)mp.lyricPrefix=p.lyricPrefix.slice();
+            if(Array.isArray(p.lyricSuffix)&&p.lyricSuffix.length)mp.lyricSuffix=p.lyricSuffix.slice();
             return mp;
           })};
         }else{
@@ -8233,6 +8438,52 @@ mtDraftRestoreOnBoot();
     grip.addEventListener('pointerup',up);
     grip.addEventListener('pointercancel',up);
   });
+})();
+
+function setRibbonTab(name,ensureExpanded){
+  var shell=document.getElementById('ribbonShell');
+  if(!shell)return;
+  if(ensureExpanded&&shell.classList.contains('collapsed')){
+    shell.classList.remove('collapsed');
+    var cbtn=document.getElementById('ribbonCollapseBtn');
+    if(cbtn)cbtn.textContent='收起功能栏 ▴';
+    try{localStorage.setItem('mt-ribbon-collapsed','0');}catch(e){}
+  }
+  shell.querySelectorAll('.rb-tab').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-ribbon')===name);
+  });
+  shell.querySelectorAll('.ribbon-panel').forEach(function(p){
+    p.classList.toggle('on',p.id==='rb-panel-'+name);
+  });
+  try{localStorage.setItem('mt-ribbon-tab',name);}catch(e){}
+}
+function toggleRibbonCollapse(){
+  var shell=document.getElementById('ribbonShell');
+  if(!shell)return;
+  var col=shell.classList.toggle('collapsed');
+  var cbtn=document.getElementById('ribbonCollapseBtn');
+  if(cbtn)cbtn.textContent=col?'展开功能栏 ▾':'收起功能栏 ▴';
+  try{localStorage.setItem('mt-ribbon-collapsed',col?'1':'0');}catch(e){}
+  if(typeof fitPreview==='function')requestAnimationFrame(fitPreview);
+}
+function toggleRibbonHints(){
+  var el=document.getElementById('ribbonHints');
+  var btn=document.getElementById('ribbonHintBtn');
+  if(!el)return;
+  var on=el.classList.toggle('on');
+  if(btn)btn.classList.toggle('on',on);
+}
+(function initRibbonState(){
+  try{
+    var tab=localStorage.getItem('mt-ribbon-tab');
+    if(tab&&(tab==='basic'||tab==='expr'||tab==='dual'))setRibbonTab(tab,false);
+    if(localStorage.getItem('mt-ribbon-collapsed')==='1'){
+      var shell=document.getElementById('ribbonShell');
+      if(shell)shell.classList.add('collapsed');
+      var cbtn=document.getElementById('ribbonCollapseBtn');
+      if(cbtn)cbtn.textContent='展开功能栏 ▾';
+    }
+  }catch(e){}
 })();
 </script>
 <!-- ── 批量填歌词 modal ── -->

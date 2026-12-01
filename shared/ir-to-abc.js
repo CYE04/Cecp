@@ -389,6 +389,16 @@
     return ir.systems.map(function (sys, sysIdx) {
       var out = [];
       if (stretch !== false) out.push('%%stretchlast ' + (stretch === true ? 'true' : stretch));
+      var multi = sys.voices.length > 1;
+      var plan = multi ? buildAbcSystemPlan(sys.voices, layout) : null;
+      if (multi && wantLyricsBase) {
+        var hasUpperLyrics = sys.voices.some(function (v, vi) {
+          if (vi >= sys.voices.length - 1) return false;
+          if (plan && plan.suppressLyricByVoice[v.id]) return false;
+          return countMeasuresLyrics(v.measures) > 0;
+        });
+        if (hasUpperLyrics) out.push('%%sysstaffsep 54');
+      }
       out.push('X:1');
       if (sysIdx === 0) {
         out.push('%%titlefont serif 30');
@@ -411,8 +421,6 @@
       out.push('L:1/32');
       out.push('K:' + key);
 
-      var multi = sys.voices.length > 1;
-      var plan = multi ? buildAbcSystemPlan(sys.voices, layout) : null;
       if (multi) {
         out.push(plan.scoreLine);
         sys.voices.forEach(function (v) {
