@@ -851,6 +851,7 @@ function choralComputeArcLifts(groups, tups) {
 
 function choralResetLayout(scope) {
   if (!scope || !scope.querySelectorAll) return;
+  choralEnsureCss();
   var choralRows = scope.querySelectorAll('.sw-choral-row');
   for (var i = 0; i < choralRows.length; i++) {
     var grid = choralRows[i].querySelector('.choral-grid');

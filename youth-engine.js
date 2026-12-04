@@ -597,7 +597,7 @@ window.YouthEngine = {};
 .sw-capo-n{font-family:'DM Mono',monospace;font-size:21px;font-weight:500;color:var(--ym-capo);margin-left:auto;flex-shrink:0}
 .sw-capo.plain .sw-capo-n{color:var(--ym-ink2);font-size:11px}
 .sw-lb{padding:14px 16px 18px}
-.sw-lsec{margin-bottom:20px}.sw-lsec:last-child{margin-bottom:0}
+.sw-lsec{margin-bottom:20px}.sw-lsec:last-child,.sw-lsec:not(:has(~ .sw-lsec)){margin-bottom:0}
 .sw-lsec-name{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:var(--ym-ink3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .sw-lsec-name::after{content:'';flex:1;height:1px;background:var(--ym-border)}
 .sw-lline{position:relative;margin-bottom:12px}.sw-lline:last-child{margin-bottom:0}
@@ -3646,12 +3646,19 @@ function secLabelsSnapshot(scope){
 function secLabelHorizOverlap(a,b,pad){
   return a.left<b.right+pad&&a.right>b.left-pad;
 }
+function secLabelHasVisibleText(s){
+  var str=String(s||'');
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    if(c>32&&c!==160&&c!==0x3164&&c!==0x3000)return true;
+  }
+  return false;
+}
 function secLabelCollectTextRects(container,sel){
   if(!container)return [];
   var out=[];
   container.querySelectorAll(sel).forEach(function(el){
-    var txt=(el.textContent||'').replace(/[\s\u00a0\u3164\u3000]/g,'');
-    if(!txt)return;
+    if(!secLabelHasVisibleText(el.textContent))return;
     var rg=document.createRange();rg.selectNodeContents(el);
     var r=rg.getBoundingClientRect();
     if(r.width>0.5&&r.height>0.5)out.push(r);
@@ -3700,7 +3707,8 @@ function secLabelAddPadTop(el,px){
   el.style.paddingTop=(cur+px).toFixed(1)+'px';
   el.setAttribute('data-sl-pad','1');
 }
-/* 严格模式段落/跳转标记避让：保证标记永不压到本行音符/弧/房子/和弦/歌词或相邻行元素。 */
+/* 严格模式段落/跳转标记避让：保证标记永不压到本行音符/弧/房子/和弦/歌词或相邻行元素。
+   在 fitRows 最终测量之前调用，添加在行上的 paddingTop/Bottom 会计入 natural.height 并受 A4 缩放保护。 */
 function resolveStrictLabelCollisions(scope){
   if(!scope||!scope.querySelectorAll)return;
   var allLines=Array.prototype.slice.call(scope.querySelectorAll('.sw-lline'));
@@ -5392,6 +5400,7 @@ function choralComputeArcLifts(groups, tups) {
 
 function choralResetLayout(scope) {
   if (!scope || !scope.querySelectorAll) return;
+  choralEnsureCss();
   var choralRows = scope.querySelectorAll('.sw-choral-row');
   for (var i = 0; i < choralRows.length; i++) {
     var grid = choralRows[i].querySelector('.choral-grid');
@@ -8161,6 +8170,10 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
         '@media (prefers-color-scheme:dark){html:not([data-resolved-theme="light"]) .sw-page{',
         'background:#f4efe7;box-shadow:0 12px 32px rgba(0,0,0,.24);}}',
         '.sw-page>.sw-lb{background:transparent !important;}',
+        '.sw-page *,.sw-page *::before,.sw-page *::after{letter-spacing:0 !important;}',
+        '.sw-page .p-lyric{font-weight:500;text-shadow:none;}',
+        '.sw-page .p-lyric.bold{font-weight:600;}',
+        '.sw-page .sec-label{font-family:Inter,"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;}',
         /* CECP-A4-PAGE v2：长歌压紧纵向留白(只在纸里、只在高瘦歌上加 .sw-a4-tight)。
            一律 (0,4,0) 特异度 —— 要压得过严格模式那套 .prev-seg.p-slot .p-lyric (0,3,0)。
            只动留白不动字号：字号在这里改是白改，fitRows 随后会按比例缩放，改了等于没改。
@@ -8175,7 +8188,10 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
         '.sw-page .sw-lb.sw-a4-tight .prev-row{margin-bottom:3px;padding-bottom:0;}',
         '.sw-page .sw-lb.sw-a4-tight .strict-label-row{height:0;margin:0;overflow:visible;}',
         '.sw-page .sw-lb.sw-a4-tight .strict-label-row:has(.sec-label-jump){height:16px;margin-bottom:2px;}',
-        '.sw-page .sw-lb.sw-a4-tight .jp-plain-top,.sw-page .sw-lb.sw-a4-tight .jp-bar-top{height:8px !important;}'
+        '.sw-page .sw-lb.sw-a4-tight .jp-plain-top,.sw-page .sw-lb.sw-a4-tight .jp-bar-top{height:8px !important;}',
+        '.sw-page .sw-lb.sw-a4-tight .sw-choral-row{margin-bottom:8px;}',
+        '.sw-page .sw-lb.sw-a4-tight .ch-part-gap{padding-bottom:3px;}',
+        '.sw-page .sw-lb.sw-a4-tight .ch-part-gap-solo{padding-bottom:5px;}'
       ].join('')+chip;
       document.head.appendChild(st);
     }
@@ -8527,7 +8543,7 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
       lbDiv.innerHTML = '';
       (song.sections||[]).forEach(function(sec,secIdx){
         var se=div('sw-lsec');
-        var sn=div('sw-lsec-name');sn.textContent=sec.name;se.appendChild(sn);
+        var sn=div('sw-lsec-name');sn.textContent=sec.name||'';if((sec.name||'').trim()===(song.title||'').trim())sn.style.display='none';se.appendChild(sn);
         (sec.lines||[]).forEach(function(line,lineIdx){
           var le=div('sw-lline');
           le.setAttribute('data-sec-idx',String(secIdx));
