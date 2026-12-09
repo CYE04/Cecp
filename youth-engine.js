@@ -469,7 +469,7 @@ window.YouthEngine = {};
 @media(prefers-reduced-motion:reduce){.ym-tilt,.ym-tilt::after,.ym-reveal,.sw-panel,.ym-song-panel.active,.wr-group-anim,.ym-toast,.ym-nav-dock{transition:none!important;animation:none!important;transform:none!important}.ym-nav-indicator,.wr-tab-indicator,.ym-song-indicator,.sw-metro .msettings{transition:none!important}.ym-reveal{opacity:1!important}}
 
 /* ── Hide Halo global bottom-left floating buttons & style native bar IG link ── */
-body.ym-page-active cecp-intercom,body.ym-page-active .rt7-fab,body.ym-page-active .rt7-mask,body.ym-page-active .rt7-hub,body.ym-page-active .rt7-hl,body.ym-page-active .rt7-ring,body.ym-page-active .rt7-tip{display:none!important}
+html.ym-page-active cecp-intercom,html.ym-page-active cecp-intercom-layer,html.ym-page-active .rt7-fab,html.ym-page-active .rt7-mask,html.ym-page-active .rt7-hub,html.ym-page-active .rt7-hl,html.ym-page-active .rt7-ring,html.ym-page-active .rt7-tip{display:none!important}
 .nt-action.ym-bar-ins{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .nt-action.ym-bar-ins svg{width:1.1rem;height:1.1rem;display:block;flex:0 0 auto}
 @media(hover:hover) and (pointer:fine){.nt-action.ym-bar-ins:hover{color:#E1306C}}
@@ -976,9 +976,6 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
   }
   function ymInstagramSvg(){
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
-  }
-  function ymShareSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
   }
   function ymCopyText(text){
     var s = String(text == null ? '' : text);
@@ -9696,6 +9693,9 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     btnPlay.onclick = function(){ audio.paused ? audio.play().catch(function(){}) : audio.pause(); };
     btnBack.onclick = function(){ lrcUserHoldUntil = 0; audio.currentTime = Math.max(0, audio.currentTime-15); updateProgress(); highlightLrc(true); };
     btnFwd.onclick = function(){ lrcUserHoldUntil = 0; audio.currentTime = Math.min(audio.duration||0, audio.currentTime+15); updateProgress(); highlightLrc(true); };
+    lrcPanel.addEventListener('transitionend', function(e){
+      if (e && e.propertyName === 'max-height' && lrcPanel.classList.contains('open')) scrollToActiveLrc(true);
+    });
     btnLrc.onclick = function(){
       var nextOpen = !lrcPanel.classList.contains('open');
       lrcPanel.classList.toggle('open', nextOpen);
@@ -10303,11 +10303,47 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     }
   }
 
+  var YM_FAB_SELECTORS = 'cecp-intercom,cecp-intercom-layer,.rt7-fab,.rt7-mask,.rt7-hub,.rt7-hl,.rt7-ring,.rt7-tip';
+  function purgeYouthFloatingWidgets() {
+    if (document.documentElement) document.documentElement.classList.add('ym-page-active');
+    if (document.body) document.body.classList.add('ym-page-active');
+    var nodes = document.querySelectorAll(YM_FAB_SELECTORS);
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i] && nodes[i].remove) nodes[i].remove();
+      else if (nodes[i] && nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+    }
+  }
+  function suppressYouthFloatingWidgets() {
+    purgeYouthFloatingWidgets();
+    if (!document.body && document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', purgeYouthFloatingWidgets, { once: true });
+    }
+    if (suppressYouthFloatingWidgets._wired || !('MutationObserver' in window)) return;
+    suppressYouthFloatingWidgets._wired = true;
+    var rootTarget = document.documentElement || document.body;
+    if (!rootTarget) return;
+    var mo = new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (!n || n.nodeType !== 1) continue;
+          if ((n.matches && n.matches(YM_FAB_SELECTORS)) || (n.querySelector && n.querySelector(YM_FAB_SELECTORS))) {
+            purgeYouthFloatingWidgets();
+            return;
+          }
+        }
+      }
+    });
+    mo.observe(rootTarget, { childList: true, subtree: true });
+    setTimeout(function(){ mo.disconnect(); }, 8000);
+  }
+
   /* ══════════════ 核心运行函数 ══════════════ */
   function _run(cfg, root) {
     C = cfg;
     ROOT = root;
-    if (document.body) document.body.classList.add('ym-page-active');
+    suppressYouthFloatingWidgets();
     buildPage();
     setupYouthMotion(ROOT);
     initLightbox();
@@ -10345,7 +10381,7 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
   window.YouthEngine.render = function(weekId, root) {
     if (!root) root = document.getElementById('ym-root');
     if (!root) { console.error('[YM] root element not found'); return; }
-    if (document.body) document.body.classList.add('ym-page-active');
+    suppressYouthFloatingWidgets();
 
     root.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--ym-ink2,#888);font-family:system-ui;"><div style="font-size:32px;margin-bottom:12px;">⏳</div><div>正在加载周刊...</div></div>';
     _injectCSS();
