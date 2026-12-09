@@ -466,18 +466,20 @@ window.YouthEngine = {};
 .ym-motion .ym-reveal:not(.in){opacity:0;transform:translateY(10px)}
 .ym-reveal.in{opacity:1;transform:none}
 @media(hover:none),(pointer:coarse){.ym-tilt:hover{box-shadow:var(--ym-sh-lg);transform:none!important}.ym-tilt::after{display:none}}
-@media(prefers-reduced-motion:reduce){.ym-tilt,.ym-tilt::after,.ym-reveal,.sw-panel,.ym-song-panel.active,.wr-group-anim,.ym-toast,.ym-dock-extra,.ym-nav-dock{transition:none!important;animation:none!important;transform:none!important}.ym-nav-indicator,.wr-tab-indicator,.ym-song-indicator,.sw-metro .msettings{transition:none!important}.ym-reveal{opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.ym-tilt,.ym-tilt::after,.ym-reveal,.sw-panel,.ym-song-panel.active,.wr-group-anim,.ym-toast,.ym-nav-dock{transition:none!important;animation:none!important;transform:none!important}.ym-nav-indicator,.wr-tab-indicator,.ym-song-indicator,.sw-metro .msettings{transition:none!important}.ym-reveal{opacity:1!important}}
+
+/* ── Hide Halo global bottom-left floating buttons & style native bar IG link ── */
+body.ym-page-active cecp-intercom,body.ym-page-active .rt7-fab,body.ym-page-active .rt7-mask,body.ym-page-active .rt7-hub,body.ym-page-active .rt7-hl,body.ym-page-active .rt7-ring,body.ym-page-active .rt7-tip{display:none!important}
+.nt-action.ym-bar-ins{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.nt-action.ym-bar-ins svg{width:1.1rem;height:1.1rem;display:block;flex:0 0 auto}
+@media(hover:hover) and (pointer:fine){.nt-action.ym-bar-ins:hover{color:#E1306C}}
+@media(prefers-color-scheme:dark) and (hover:hover) and (pointer:fine){.nt-action.ym-bar-ins:hover{color:#F77737}}
 
 /* ── Masthead & Sticky Glass Nav Bar ── */
 .ym-mast{width:100%;min-width:0;margin:0 auto;padding:28px 0 14px}
 .ym-mast-top{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .ym-eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--ym-ink2)}
 .ym-eyebrow-dot{width:4px;height:4px;border-radius:50%;background:var(--ym-accent);flex:0 0 auto}
-.ym-mast-actions{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
-.ym-action-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--ym-line);background:var(--ym-chip);color:var(--ym-ink2);font-family:inherit;font-size:12.5px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .16s var(--ym-ease),background-color .2s var(--ym-ease),border-color .2s var(--ym-ease),color .2s var(--ym-ease),box-shadow .2s var(--ym-ease)}
-.ym-action-pill svg{width:15px;height:15px;flex:0 0 auto;display:block}
-.ym-action-pill:active{transform:scale(.96)}
-.ym-mast-actions .ym-ins-btn{width:32px;padding:0}
 .ym-mast-title{font-family:var(--ym-serif);font-weight:400;font-size:clamp(30px,7.4vw,42px);line-height:1.13;letter-spacing:.01em;color:var(--ym-ink);margin:14px 0 10px;overflow-wrap:anywhere}
 .ym-mast-lede{font-size:15px;line-height:1.65;color:var(--ym-ink2);margin:0;max-width:36ch}
 .ym-mast-meta{margin-top:14px;font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-size:12.5px;letter-spacing:.02em;color:var(--ym-ink3)}
@@ -503,21 +505,6 @@ window.YouthEngine = {};
 .ym-mast-link.active{font-weight:600;color:var(--nav-accent,var(--ym-ink))}
 @media(prefers-color-scheme:dark){.ym-mast-link.active{color:#FFFFFF}}
 .ym-mast-link:active{transform:scale(.96)}
-.ym-dock-extra{flex:0 0 auto;display:flex;align-items:center;gap:4px;max-width:0;opacity:0;transform:scale(.9);pointer-events:none;overflow:hidden;margin:0;padding:0;border-left:0 solid transparent;transition:max-width .28s var(--ym-ease-spring),opacity .22s var(--ym-ease),transform .26s var(--ym-ease-spring),padding .26s var(--ym-ease),margin .26s var(--ym-ease)}
-.ym-nav-dock.is-stuck .ym-dock-extra{max-width:76px;opacity:1;transform:scale(1);pointer-events:auto;padding-left:6px;margin-left:4px;border-left:1px solid var(--ym-line)}
-.ym-dock-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--ym-ink2);text-decoration:none;cursor:pointer;padding:0;transition:background-color .18s var(--ym-ease),color .18s var(--ym-ease),transform .15s var(--ym-ease)}
-.ym-dock-icon-btn svg{width:15px;height:15px;display:block}
-.ym-dock-icon-btn:active{transform:scale(.94)}
-@media(hover:hover) and (pointer:fine){
-  .ym-action-pill:hover{color:var(--ym-ink);background:var(--ym-chip-hover);border-color:var(--ym-border-md);transform:translateY(-1px)}
-  .ym-ins-btn:hover{color:#E1306C;border-color:rgba(225,48,108,.36);box-shadow:0 4px 16px rgba(225,48,108,.14)}
-  .ym-dock-icon-btn:hover{color:var(--ym-ink);background:var(--ym-chip-hover)}
-  .ym-dock-ins:hover{color:#E1306C}
-}
-@media(prefers-color-scheme:dark) and (hover:hover) and (pointer:fine){
-  .ym-ins-btn:hover{color:#F77737;border-color:rgba(247,119,55,.4);box-shadow:0 4px 16px rgba(247,119,55,.16)}
-  .ym-dock-ins:hover{color:#F77737}
-}
 
 /* ── Schedule ── */
 /* ── animated inline icons ── */
@@ -2078,35 +2065,6 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
       ? '欢迎一起敬拜、参与活动，也欢迎敬拜团在这里预备本周的诗歌。'
       : '欢迎一起敬拜、分享，也欢迎敬拜团在这里预备本周的诗歌。');
 
-    var actions = div('ym-mast-actions');
-    var igUrl = trimStr(C.instagramUrl);
-    if (igUrl) {
-      actions.appendChild(el('a', {
-        class: 'ym-action-pill ym-ins-btn',
-        href: igUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        'aria-label': '打开青年团契 Instagram',
-        title: '青年团契 Instagram (@cecp.it_youth)',
-        html: ymInstagramSvg(),
-      }));
-    }
-    var shareBtn = el('button', {
-      class: 'ym-action-pill ym-share-btn',
-      type: 'button',
-      'aria-label': '分享本页链接',
-      title: '复制页面链接',
-      html: ymShareSvg() + '<span>分享</span>',
-    });
-    shareBtn.addEventListener('click', function(){
-      ymCopyText(window.location.href).then(function(){
-        ymShowToast('链接已复制');
-      }).catch(function(){
-        ymShowToast('请复制浏览器地址栏链接');
-      });
-    });
-    actions.appendChild(shareBtn);
-
     return el('header', {class:'ym-mast ym-reveal in'}, [
       el('div',{class:'ym-mast-top'},[
         el('div',{class:'ym-eyebrow'},[
@@ -2114,7 +2072,6 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
           el('span',{class:'ym-eyebrow-dot'}),
           el('span',{text: C.week || '主日敬拜'}),
         ]),
-        actions,
       ]),
       h1El,
       el('p',  {class:'ym-mast-lede', text: heroLede}),
@@ -2180,36 +2137,6 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
     syncActiveAccent(buttons[0]);
 
     var navIndicator = attachSlidingIndicator(navDiv, '.ym-mast-link', 'ym-nav-indicator');
-
-    var igUrl = trimStr(C.instagramUrl);
-    var dockExtra = div('ym-dock-extra');
-    if (igUrl) {
-      dockExtra.appendChild(el('a', {
-        class: 'ym-dock-icon-btn ym-dock-ins',
-        href: igUrl,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-        'aria-label': '打开青年团契 Instagram',
-        title: '青年团契 Instagram (@cecp.it_youth)',
-        html: ymInstagramSvg(),
-      }));
-    }
-    var dockShareBtn = el('button', {
-      class: 'ym-dock-icon-btn ym-dock-share',
-      type: 'button',
-      'aria-label': '分享本页链接',
-      title: '复制页面链接',
-      html: ymShareSvg(),
-    });
-    dockShareBtn.addEventListener('click', function(){
-      ymCopyText(window.location.href).then(function(){
-        ymShowToast('链接已复制');
-      }).catch(function(){
-        ymShowToast('请复制浏览器地址栏链接');
-      });
-    });
-    dockExtra.appendChild(dockShareBtn);
-    dock.appendChild(dockExtra);
     slot.appendChild(dock);
 
     function getHostHeaderBottom() {
@@ -10284,10 +10211,7 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
       if (index < sectionOrder.length - 1) frag.appendChild(hr());
     });
 
-    // Ring Coach Tour trigger
-    frag.appendChild(el('div',{id:'rt5-enable'}));
-
-    // bottom clearance so the last card / audio player clears the fixed FAB cluster + system safe area
+    // bottom clearance for mobile safe-area inset
     frag.appendChild(el('div',{class:'ym-bottom-safe','aria-hidden':'true'}));
 
     ROOT.appendChild(frag);
@@ -10357,13 +10281,37 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     }
   }
 
+  function mountActionBarInstagram() {
+    var igUrl = trimStr(C && C.instagramUrl);
+    if (!igUrl) return;
+    function attach() {
+      var bar = document.querySelector('.nt-action-bar');
+      if (!bar || bar.querySelector('.ym-bar-ins')) return false;
+      bar.appendChild(el('a', {
+        class: 'nt-action ym-bar-ins',
+        href: igUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': '青年团契 Instagram',
+        title: '青年团契 Instagram (@cecp.it_youth)',
+        html: ymInstagramSvg(),
+      }));
+      return true;
+    }
+    if (!attach() && document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', attach, { once: true });
+    }
+  }
+
   /* ══════════════ 核心运行函数 ══════════════ */
   function _run(cfg, root) {
     C = cfg;
     ROOT = root;
+    if (document.body) document.body.classList.add('ym-page-active');
     buildPage();
     setupYouthMotion(ROOT);
     initLightbox();
+    mountActionBarInstagram();
   }
 
   /* ══════════════ 对外 API（在 IIFE 内注册，可访问内部函数）══════════════ */
@@ -10397,6 +10345,7 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
   window.YouthEngine.render = function(weekId, root) {
     if (!root) root = document.getElementById('ym-root');
     if (!root) { console.error('[YM] root element not found'); return; }
+    if (document.body) document.body.classList.add('ym-page-active');
 
     root.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--ym-ink2,#888);font-family:system-ui;"><div style="font-size:32px;margin-bottom:12px;">⏳</div><div>正在加载周刊...</div></div>';
     _injectCSS();
