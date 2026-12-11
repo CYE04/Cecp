@@ -8555,6 +8555,63 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     return root+parsed.suf;
   }
 
+  /* Keep the ending rail between chords and notes, in unscaled layout coordinates. */
+  function positionVoltaRails(scope){
+    scoreLayoutChordRows(scope);
+    [].forEach.call(scope.querySelectorAll('.prev-volta,.jp-volta'),function(house){
+      delete house.dataset.joined;
+      house.style.setProperty('--volta-left','0px');
+      scoreApplyVoltaVerse(house);
+      var allAtoms=house.querySelectorAll('.jp-wrap,.jp-plain,.jp-bar');
+      var first=null,last=null,fi,ai;
+      for(fi=0;fi<allAtoms.length;fi++){if(!allAtoms[fi].classList.contains('jp-sp')){first=allAtoms[fi];break;}}
+      for(ai=allAtoms.length-1;ai>=0;ai--){if(!allAtoms[ai].classList.contains('jp-sp')){last=allAtoms[ai];break;}}
+      var strokes=(last&&last.classList.contains('jp-bar'))?last.querySelectorAll('.jp-bar-stroke'):[];
+      var box=house.getBoundingClientRect(),scale=scoreHeightScale(house);
+      var leftIn=0,inset=0;
+      if(first&&first!==last&&first.classList.contains('jp-bar')&&scale){
+        var fs=first.querySelectorAll('.jp-bar-stroke');
+        if(fs.length){
+          var fs0=fs[0].getBoundingClientRect(),fs1=fs[fs.length-1].getBoundingClientRect();
+          leftIn=Math.max(0,((fs0.left+fs1.right)/2-box.left)/scale-0.75);
+        }
+      }
+      if(strokes.length&&scale){
+        var s0=strokes[0].getBoundingClientRect(),s1=strokes[strokes.length-1].getBoundingClientRect();
+        var barCenterX=(s0.left+s1.right)/2;
+        var closed=house.classList.contains('closed')||house.classList.contains('v-close');
+        inset=Math.max(0,(box.right-barCenterX)/scale-(closed?0.75:0));
+      }
+      house.style.setProperty('--volta-left',leftIn.toFixed(3)+'px');
+      house.style.setProperty('--volta-right',inset.toFixed(3)+'px');
+    });
+    scoreHeightRows(scope).forEach(function(row){
+      var houses=[].slice.call(row.querySelectorAll('.prev-volta,.jp-volta')).filter(function(house){
+        return !house.parentElement||!house.parentElement.closest('.prev-volta,.jp-volta');
+      });
+      if(houses.length<2)return;
+      var top=Infinity;
+      houses.forEach(function(house){
+        var t=house.getBoundingClientRect().top+(parseFloat(getComputedStyle(house,'::before').top)||0)*scoreHeightScale(house);
+        if(t<top)top=t;
+      });
+      houses.forEach(function(house,index){
+        var scale=scoreHeightScale(house);if(!scale)return;
+        var nested=house.classList.contains('jp-volta');
+        var padding=nested?0:(parseFloat(getComputedStyle(house).getPropertyValue('--volta-rail'))||0);
+        house.style.setProperty(nested?'--jp-volta-top':'--volta-top',((top-house.getBoundingClientRect().top)/scale+padding).toFixed(3)+'px');
+        var previous=houses[index-1];
+        if(previous&&previous.nextElementSibling===house){
+          var before=getComputedStyle(previous,'::before'),previousScale=scoreHeightScale(previous);
+          var divider=parseFloat(before.borderRightWidth)||0;
+          var join=previous.getBoundingClientRect().right-((parseFloat(before.right)||0)+divider/2)*previousScale;
+          house.style.setProperty('--volta-left',((join-house.getBoundingClientRect().left)/scale-(divider?0:0.75)).toFixed(3)+'px');
+          if(divider)house.dataset.joined='1';
+        }
+      });
+    });
+  }
+
   /* ══════════════ Song card ══════════════ */
   function buildSongCard(song) {
     var wrap = el('div', {class:'sw-wrap ym-reveal', id:'song-'+song.id});
@@ -8646,7 +8703,7 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
         chip+='.sw-page .p-chord .chord-chip.chord-pc'+i+'{color:hsl('+h+',90%,20%);}';
       }
       st.textContent=[
-        '.sw-page{position:relative;box-sizing:border-box;margin:0 0 14px;overflow:hidden;',
+        '.sw-page{position:relative;box-sizing:border-box;margin:0 0 14px;overflow:hidden;font-size:16px;line-height:1.4;',
         'background:#f7f4ee;color:#241C17;border:1px solid #E9E0D8;border-radius:8px;',
         '--ym-ink:#241C17;--ym-ink2:#6F655D;--ym-ink3:#9A8F85;--ym-border:#E1D8CE;--ym-capo:#1C5AA6;--ym-chord-ink:#1C5AA6;',
         '--ym-ly2:#123577;--ym-ly3:#0c442d;--ym-ly4:#4e1d68;--lyric-extra-lightness:29%;} ',
@@ -8656,7 +8713,8 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
         '@media (prefers-color-scheme:dark){html:not([data-resolved-theme="light"]) .sw-page{',
         'background:#f4efe7;box-shadow:0 12px 32px rgba(0,0,0,.24);}}',
         '.sw-page>.sw-lb{background:transparent !important;position:relative;z-index:1;}',
-        '.sw-page-wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;max-height:40%;object-fit:contain;opacity:0.09;pointer-events:none;z-index:0;}',
+        '.sw-page-wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60%;max-height:40%;object-fit:contain;opacity:0.09;pointer-events:none;z-index:0;background:transparent !important;background-color:transparent !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:0 !important;border:0 !important;}',
+        '.sw-page img,.sw-score img{background:transparent !important;background-color:transparent !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:0 !important;border:0 !important;}',
         '.sw-page-head{position:absolute;top:0;left:0;width:2000px;transform-origin:left top;pointer-events:none;z-index:1;color:#241C17;}',
         '.sw-page-head-line{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:1760px;white-space:nowrap;text-align:center;line-height:1;}',
         '.sw-page-head-line.is-title{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:58px;}',
@@ -8806,9 +8864,6 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
       justifyScoreRowsClear(lbDiv);
       if(lbDiv.parentElement)lbDiv.parentElement.style.overflow='hidden';
     }
-  /* Keep the ending rail between chords and notes, in unscaled layout coordinates. */
-  function positionVoltaRails(scope){scoreLayoutChordRows(scope);
-  }
     function normalizePreviewRowHeights(){
       lbDiv.querySelectorAll('.prev-row').forEach(function(row){
         normalizeLyricLanes(row);
