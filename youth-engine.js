@@ -486,10 +486,12 @@ window.YouthEngine = {};
 @media(prefers-reduced-motion:reduce){.ym-tilt,.ym-tilt::after,.ym-reveal,.sw-panel,.ym-song-panel.active,.wr-group-anim,.ym-toast,.ym-nav-dock{transition:none!important;animation:none!important;transform:none!important}.ym-nav-indicator,.wr-tab-indicator,.ym-song-indicator,.sw-metro .msettings{transition:none!important}.ym-reveal{opacity:1!important}}
 @media(display-mode:standalone),(hover:none) and (pointer:coarse){
   .ym-nav-dock.is-stuck,.sw-metro .msettings,.ym-toast,
+  .ym-bible-modal .hbw-backdrop,
   html.ym-page-active #header-menu .nt-header-glass,
   html.ym-page-active .nt-scroll-to-top,
   html.ym-page-active .nt-action-bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .ym-nav-dock.is-stuck,html.ym-page-active #header-menu .nt-header-glass{background:var(--ym-bg)!important}
+  .ym-bible-modal .hbw-backdrop{background:rgba(15,20,35,.66)!important}
 }
 
 /* ── Hide Halo global bottom-left floating buttons & style native bar IG link ── */
@@ -889,6 +891,342 @@ hr.ym-hr{border:none;margin:1.2rem 0;background:none}
   .sw-tools-row{max-width:100%}
   .sw-score-top{gap:10px;flex-wrap:wrap}
   :root{--ym-panel-inset:16px}
+}
+
+/* ── Bible widget (Youth editorial theme) ── */
+.hb-bible,.ym-bible-modal{
+  --yb-accent:var(--ym-sec-message,#6D52A2);
+  --yb-surface:var(--ym-bg-elevated,#FFFFFF);
+  --yb-surface-2:var(--ym-bg-elevated-2,#FAF9F6);
+  --yb-ink:var(--ym-ink,#252D35);
+  --yb-ink2:var(--ym-ink2,#56616B);
+  --yb-ink3:var(--ym-ink3,#626D77);
+  --yb-line:var(--ym-line,rgba(20,30,55,.10));
+  --yb-line-soft:var(--ym-line-soft,rgba(20,22,30,.07));
+  --yb-line-strong:var(--ym-separator-strong,rgba(20,30,55,.16));
+  --yb-btn-bg:var(--yb-accent);
+  --yb-btn-ink:#FFFFFF;
+  font-family:-apple-system,system-ui,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(prefers-color-scheme:dark){
+  .hb-bible,.ym-bible-modal{--yb-btn-bg:#7C5CBF;--yb-btn-ink:#FFFFFF}
+}
+html.dark .hb-bible,html.dark .ym-bible-modal{
+  --yb-accent:#A78BFA;
+  --yb-btn-bg:#7C5CBF;
+  --yb-btn-ink:#FFFFFF;
+  --yb-surface:#1C1F26;
+  --yb-surface-2:#252932;
+  --yb-ink:#ECEEF3;
+  --yb-ink2:#A6AEBD;
+  --yb-ink3:#9AA5B4;
+  --yb-line:rgba(255,255,255,.09);
+  --yb-line-soft:rgba(255,255,255,.07);
+  --yb-line-strong:rgba(255,255,255,.15);
+}
+.hb-bible *,.hb-bible *::before,.hb-bible *::after,
+.ym-bible-modal *,.ym-bible-modal *::before,.ym-bible-modal *::after{box-sizing:border-box}
+.hb-bible{margin:14px 0 4px}
+.hb-bible .hbw-card{
+  width:100%;max-width:100%;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--yb-accent) 20%,var(--yb-line));
+  background:var(--yb-surface);
+  color:var(--yb-ink);
+  box-shadow:0 1px 2px rgba(20,30,55,.04);
+  overflow:hidden;
+  cursor:pointer;
+  text-shadow:none;
+  transition:border-color var(--ym-dur) var(--ym-ease),box-shadow var(--ym-dur) var(--ym-ease),transform .16s var(--ym-ease);
+}
+@media(hover:hover) and (pointer:fine){
+  .hb-bible .hbw-card:hover{
+    border-color:color-mix(in srgb,var(--yb-accent) 44%,var(--yb-line));
+    box-shadow:var(--ym-sh);
+  }
+  .hb-bible .hbw-card:hover .hbw-foot-arrow{transform:translateX(3px)}
+}
+.hb-bible .hbw-card:active{transform:scale(.992)}
+.hb-bible .hbw-header,.ym-bible-modal .hbw-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;
+  padding:14px var(--ym-panel-inset) 12px;
+  background:color-mix(in srgb,var(--yb-accent) 4.5%,var(--yb-surface));
+  border-bottom:1px solid var(--yb-line-soft);
+}
+.hb-bible .hbw-title,.ym-bible-modal .hbw-title{
+  display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto;
+  font-family:var(--ym-serif);font-size:clamp(18px,4.4vw,21px);font-weight:400;line-height:1.25;
+  color:var(--yb-ink);letter-spacing:.01em;overflow-wrap:anywhere;
+}
+.hb-bible .hbw-title small,.ym-bible-modal .hbw-title small{
+  font-family:-apple-system,system-ui,"PingFang SC",sans-serif;font-size:12.5px;font-weight:500;color:var(--yb-ink2);
+}
+.hb-bible .hbw-title-ico,.ym-bible-modal .hbw-title-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:7px;flex:0 0 auto;
+  background:color-mix(in srgb,var(--yb-accent) 11%,transparent);
+  color:var(--yb-accent);
+}
+.hb-bible .cfi,.ym-bible-modal .cfi{width:16px;height:16px;display:block;flex:0 0 auto}
+.hb-bible .hbw-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hb-bible .hbw-chip{
+  font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.04em;
+  padding:3px 8px;border-radius:6px;
+  border:1px solid var(--yb-line);background:var(--yb-surface-2);color:var(--yb-ink2);
+  white-space:nowrap;user-select:none;
+}
+.hb-bible .hbw-chip-strong{
+  border-color:color-mix(in srgb,var(--yb-accent) 26%,transparent);
+  background:color-mix(in srgb,var(--yb-accent) 9%,transparent);
+  color:var(--yb-accent);
+}
+.hb-bible .hbw-body{padding:0}
+.hb-bible .hbw-verses{
+  padding:14px var(--ym-panel-inset) 12px;
+  display:grid;gap:11px;max-height:320px;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+}
+.hb-bible .hbw-pair{display:grid;gap:3px}
+.hb-bible .hbw-line,.ym-bible-modal .hbw-line{
+  display:flex;align-items:baseline;gap:8px;
+  font-family:var(--ym-serif);font-size:16px;line-height:1.82;color:var(--yb-ink);word-break:break-word;
+}
+.hb-bible .hbw-line.hbw-t2,.ym-bible-modal .hbw-line.hbw-t2{
+  display:block;padding-left:26px;
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;line-height:1.65;color:var(--yb-ink2);
+}
+.hb-bible .hbw-vn,.ym-bible-modal .hbw-vn{
+  flex:0 0 auto;min-width:18px;text-align:right;
+  font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-size:11.5px;font-weight:500;
+  font-variant-numeric:tabular-nums;color:var(--yb-accent);opacity:.88;user-select:none;
+}
+.hb-bible .hbw-help,.ym-bible-modal .hbw-help{font-size:12.5px;color:var(--yb-ink3);line-height:1.55}
+.hb-bible .hbw-help code,.ym-bible-modal .hbw-help code,
+.hb-bible .hbw-help kbd,.ym-bible-modal .hbw-help kbd{
+  font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-size:11px;
+  padding:1px 5px;border-radius:5px;border:1px solid var(--yb-line);
+  background:var(--yb-surface);color:var(--yb-ink2);
+}
+.hb-bible .hbw-error,.ym-bible-modal .hbw-error{color:var(--ym-danger,#D9463C);font-weight:600}
+.hb-bible .hbw-footerhint{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px var(--ym-panel-inset);
+  border-top:1px solid var(--yb-line-soft);background:var(--yb-surface-2);
+  font-size:12px;color:var(--yb-ink3);
+}
+.hb-bible .hbw-foot-left{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.hb-bible .hbw-foot-cta{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--yb-accent)}
+.hb-bible .hbw-foot-arrow{display:inline-block;transition:transform var(--ym-dur) var(--ym-ease)}
+.hb-bible .hbw-shortcut-badge,.ym-bible-modal .hbw-shortcut-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;color:var(--yb-ink3);user-select:none;white-space:nowrap;
+}
+.hb-bible .hbw-shortcut-badge kbd,.ym-bible-modal .hbw-shortcut-badge kbd{
+  font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-size:11px;font-weight:500;line-height:1.4;
+  padding:1px 5px;border-radius:5px;border:1px solid var(--yb-line);
+  background:var(--yb-surface);color:var(--yb-ink2);
+}
+
+/* ── Bible reader modal ── */
+.ym-bible-modal{
+  position:fixed;inset:0;z-index:var(--ym-z-modal,2147483647);
+  --hbw-vh:100vh;--hbw-safe-bottom:env(safe-area-inset-bottom,0px);--hbw-safe-top:env(safe-area-inset-top,0px);--hbw-sheet-h:84vh;--hbw-open-y:0px;
+  color:var(--yb-ink);text-shadow:none;
+}
+.ym-bible-modal.is-hidden{display:none}
+.ym-bible-modal .hbw-backdrop{
+  position:absolute;inset:0;background:rgba(15,20,35,.54);opacity:0;
+  transition:opacity .22s var(--ym-ease);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.ym-bible-modal.is-open .hbw-backdrop{opacity:1}
+.ym-bible-modal .hbw-panel{
+  position:absolute;left:16px;right:16px;bottom:16px;margin:0 auto;
+  width:min(940px,calc(100vw - 32px));
+  height:min(860px,calc(var(--hbw-vh) - 32px - var(--hbw-safe-top)));
+  max-height:calc(var(--hbw-vh) - 32px - var(--hbw-safe-top));
+  border-radius:18px;border:1px solid var(--yb-line-strong);
+  background:var(--yb-surface);color:var(--yb-ink);box-shadow:var(--ym-elev);
+  overflow:hidden;display:flex;flex-direction:column;
+  transform:translate3d(0,106%,0);opacity:0;
+  transition:transform .28s var(--ym-ease-spring),opacity .18s var(--ym-ease);
+  will-change:transform,opacity;
+}
+.ym-bible-modal.is-open .hbw-panel{opacity:1;transform:translate3d(0,0,0)}
+.ym-bible-modal.is-open.hbw-stable .hbw-panel{transform:none}
+.ym-bible-modal.hbw-expanded .hbw-panel{bottom:0;height:calc(var(--hbw-vh) - var(--hbw-safe-top));max-height:calc(var(--hbw-vh) - var(--hbw-safe-top))}
+.ym-bible-modal.hbw-dragging .hbw-panel{transition:none!important}
+.ym-bible-modal .hbw-handle{
+  width:38px;height:4px;border-radius:999px;background:var(--yb-line-strong);
+  margin:10px auto 6px;cursor:grab;touch-action:none;flex:0 0 auto;
+}
+.ym-bible-modal .hbw-panelbar{
+  padding:4px 18px 12px;border-bottom:1px solid var(--yb-line-soft);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex:0 0 auto;
+}
+.ym-bible-modal .hbw-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.ym-bible-modal .hbw-act,.ym-bible-modal .hbw-x{
+  height:36px;border-radius:9px;border:1px solid var(--yb-line);
+  background:var(--yb-surface-2);color:var(--yb-ink);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 11px;font-size:12.5px;font-weight:500;
+  cursor:pointer;user-select:none;touch-action:manipulation;flex:0 0 auto;
+  transition:background-color .15s,border-color .15s,transform .15s var(--ym-ease);
+}
+.ym-bible-modal .hbw-x{width:36px;padding:0}
+.ym-bible-modal .hbw-act:hover,.ym-bible-modal .hbw-x:hover{background:var(--ym-accent-subtle,rgba(49,95,134,.09));border-color:var(--yb-line-strong)}
+.ym-bible-modal .hbw-act:active,.ym-bible-modal .hbw-x:active{transform:scale(.95)}
+.ym-bible-modal .hbw-act[data-fs] .cfi-min{display:none}
+.ym-bible-modal .hbw-act[data-fs][aria-pressed="true"] .cfi-max{display:none}
+.ym-bible-modal .hbw-act[data-fs][aria-pressed="true"] .cfi-min{display:block}
+.ym-bible-modal .hbw-scroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  padding-bottom:calc(16px + var(--hbw-safe-bottom));
+}
+.ym-bible-modal .hbw-controls{
+  padding:14px 18px;background:var(--yb-surface-2);border-bottom:1px solid var(--yb-line-soft);
+  display:grid;gap:12px;
+}
+.ym-bible-modal .hbw-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+.ym-bible-modal .hbw-top-left{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--yb-ink)}
+.ym-bible-modal .hbw-top-right{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;flex:1 1 auto;justify-content:flex-end}
+.ym-bible-modal .hbw-top-right .hbw-field{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--yb-ink2);font-weight:500}
+.ym-bible-modal .hbw-top-right .hbw-select{max-width:300px;width:auto}
+.ym-bible-modal .hbw-switch{
+  position:relative;display:inline-block;width:44px;height:26px;border-radius:999px;
+  background:var(--yb-line-strong);cursor:pointer;transition:background-color .18s var(--ym-ease);flex:0 0 auto;
+}
+.ym-bible-modal .hbw-switch.is-on,.ym-bible-modal .hbw-switch:has(input:checked){background:var(--yb-accent)}
+.ym-bible-modal .hbw-switch input{opacity:0;width:0;height:0;position:absolute}
+.ym-bible-modal .hbw-knob{
+  position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;
+  background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .18s var(--ym-ease);
+}
+.ym-bible-modal .hbw-switch input:checked + .hbw-knob{transform:translateX(18px)}
+.ym-bible-modal .hbw-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;position:relative}
+.ym-bible-modal .hbw-input,.ym-bible-modal .hbw-select{
+  border:1px solid var(--yb-line);border-radius:9px;outline:none;
+  background:var(--yb-surface);color:var(--yb-ink);min-height:40px;padding:8px 12px;font-size:14px;
+  transition:border-color .15s;
+}
+.ym-bible-modal .hbw-input{width:100%}
+.ym-bible-modal .hbw-input:focus,.ym-bible-modal .hbw-select:focus{border-color:var(--yb-accent)}
+.ym-bible-modal .hbw-select:disabled{opacity:.5;cursor:not-allowed}
+.ym-bible-modal .hbw-btn{
+  min-height:40px;padding:0 15px;border-radius:9px;border:1px solid transparent;
+  background:var(--yb-btn-bg);color:var(--yb-btn-ink);font-size:13.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;touch-action:manipulation;
+  transition:opacity .15s,background-color .15s,transform .15s var(--ym-ease);
+}
+.ym-bible-modal .hbw-btn:hover{opacity:.92}
+.ym-bible-modal .hbw-btn:active{transform:scale(.97)}
+.ym-bible-modal .hbw-btn.hbw-ghost{
+  background:var(--yb-surface);color:var(--yb-ink2);border-color:var(--yb-line);font-weight:500;
+}
+.ym-bible-modal .hbw-btn.hbw-ghost:hover{opacity:1;color:var(--yb-ink);border-color:var(--yb-line-strong)}
+.ym-bible-modal .hbw-ac{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);
+  border:1px solid var(--yb-line-strong);border-radius:12px;
+  background:var(--yb-surface);box-shadow:var(--ym-sh-lg);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  z-index:20;display:none;max-height:300px;
+}
+.ym-bible-modal .hbw-ac.is-open{display:block}
+.ym-bible-modal .hbw-ac-item{
+  padding:11px 14px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  cursor:pointer;user-select:none;font-size:14px;color:var(--yb-ink);
+  border-bottom:1px solid var(--yb-line-soft);
+}
+.ym-bible-modal .hbw-ac-item:hover,.ym-bible-modal .hbw-ac-item.is-active{
+  background:color-mix(in srgb,var(--yb-accent) 9%,var(--yb-surface));
+}
+.ym-bible-modal .hbw-ac-left{display:flex;gap:10px;align-items:center;min-width:0}
+.ym-bible-modal .hbw-ac-code{font-family:'DM Mono','SF Mono',ui-monospace,monospace;font-weight:500;color:var(--yb-accent)}
+.ym-bible-modal .hbw-ac-name{color:var(--yb-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ym-bible-modal .hbw-ac-right{font-family:'DM Mono','SF Mono',ui-monospace,monospace;color:var(--yb-ink3);font-size:11px}
+.ym-bible-modal .hbw-ac-hint{padding:9px 14px;font-size:11.5px;color:var(--yb-ink3);background:var(--yb-surface-2)}
+.ym-bible-modal .hbw-result{padding:16px 18px 26px;display:grid;gap:14px}
+.ym-bible-modal .hbw-box{border:1px solid var(--yb-line);background:var(--yb-surface);border-radius:12px;padding:16px 18px}
+.ym-bible-modal .hbw-box h4{
+  margin:0 0 10px;font-family:'DM Mono','SF Mono',ui-monospace,monospace;
+  font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--yb-ink3);
+}
+.ym-bible-modal .hbw-par-head{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:end}
+.ym-bible-modal .hbw-par-head h4{margin:0 0 10px}
+.ym-bible-modal .hbw-par{border-top:1px solid var(--yb-line-soft);display:grid}
+.ym-bible-modal .hbw-p-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;
+  padding:11px 0;border-bottom:1px solid var(--yb-line-soft);
+}
+.ym-bible-modal .hbw-p-row:last-child{border-bottom:0;padding-bottom:0}
+.ym-bible-modal .hbw-p-cell{min-width:0}
+.ym-bible-modal .hbw-p-line{
+  display:flex;align-items:baseline;gap:8px;
+  font-family:var(--ym-serif);font-size:16.5px;line-height:1.85;word-break:break-word;color:var(--yb-ink);
+}
+.ym-bible-modal .hbw-p-line.t2{
+  font-family:Georgia,"Times New Roman",serif;font-size:15px;line-height:1.72;color:var(--yb-ink2);
+}
+.ym-bible-modal .hbw-p-miss{opacity:.6;color:var(--yb-ink3)}
+.ym-bible-modal .hbw-p-span{grid-column:1 / -1}
+
+/* ── Presentation mode (projector dark) ── */
+.ym-bible-modal.hbw-pres .hbw-panel{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-height:100vh!important;
+  border-radius:0!important;border:0!important;transform:none!important;display:flex;flex-direction:column;background:#000!important;color:#fff!important;
+}
+.ym-bible-modal.hbw-pres .hbw-panelbar{background:#000;border-bottom-color:rgba(255,255,255,.12)}
+.ym-bible-modal.hbw-pres .hbw-title,.ym-bible-modal.hbw-pres .hbw-act,.ym-bible-modal.hbw-pres .hbw-x{color:#fff}
+.ym-bible-modal.hbw-pres .hbw-act,.ym-bible-modal.hbw-pres .hbw-x{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.ym-bible-modal.hbw-pres .hbw-controls{flex-shrink:0!important;background:rgba(0,0,0,.88);border-bottom:1px solid rgba(255,255,255,.12);padding:10px 18px}
+.ym-bible-modal.hbw-pres .hbw-input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.ym-bible-modal.hbw-pres .hbw-topbar,.ym-bible-modal.hbw-pres .hbw-help,.ym-bible-modal.hbw-pres .hbw-footerhint,.ym-bible-modal.hbw-pres .hbw-handle{display:none!important}
+.ym-bible-modal.hbw-pres .hbw-scroll{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+.ym-bible-modal.hbw-pres .hbw-result{
+  flex:1;width:100%;max-width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:block;padding:24px 20px 36px;scroll-padding-top:24px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.ym-bible-modal.hbw-pres .hbw-result::-webkit-scrollbar{display:none}
+.ym-bible-modal.hbw-pres .hbw-result{scrollbar-width:none}
+.ym-bible-modal.hbw-pres .hbw-line,.ym-bible-modal.hbw-pres .hbw-p-line{color:#fff!important;font-size:18px;line-height:1.7}
+.ym-bible-modal.hbw-pres .hbw-box{background:transparent!important;border:none!important;padding:0!important;margin:0 0 22px 0!important}
+.ym-bible-modal.hbw-pres .hbw-box h4{color:rgba(255,255,255,.5)!important;margin-bottom:14px}
+.ym-bible-modal.hbw-pres .hbw-par,.ym-bible-modal.hbw-pres [data-solo-v]{display:grid;gap:18px;border-top-color:rgba(255,255,255,.12)}
+.ym-bible-modal.hbw-pres .hbw-p-row{border-bottom-color:rgba(255,255,255,.12)}
+.ym-bible-modal.hbw-pres .hbw-vn{color:rgba(255,255,255,.45)!important}
+
+@media(max-width:720px){
+  .hb-bible .hbw-shortcut-badge,.ym-bible-modal .hbw-shortcut-badge{display:none}
+  .ym-bible-modal{--hbw-sheet-h:76vh}
+  .ym-bible-modal.hbw-expanded{--hbw-sheet-h:94vh}
+  .ym-bible-modal .hbw-panel{
+    left:0;right:0;margin:0;width:100vw;bottom:0;border-radius:18px 18px 0 0;
+    height:calc(var(--hbw-sheet-h) + var(--hbw-safe-bottom));
+    max-height:calc(var(--hbw-sheet-h) + var(--hbw-safe-bottom));
+    transform:translate3d(0,110%,0);
+  }
+  .ym-bible-modal.is-open .hbw-panel{transform:translate3d(0,var(--hbw-open-y),0)}
+  .ym-bible-modal.is-open.hbw-stable .hbw-panel{transform:none}
+  .ym-bible-modal .hbw-row{grid-template-columns:1fr 1fr}
+  .ym-bible-modal .hbw-row .hbw-input{grid-column:1 / -1}
+  .ym-bible-modal .hbw-top-right{justify-content:flex-start}
+  .ym-bible-modal .hbw-top-right .hbw-field{width:100%;justify-content:space-between}
+  .ym-bible-modal .hbw-top-right .hbw-select{flex:1;max-width:none}
+  .ym-bible-modal .hbw-p-row{grid-template-columns:1fr;gap:6px}
+  .ym-bible-modal .hbw-p-line.t2{padding-left:12px;border-left:2px solid color-mix(in srgb,var(--yb-accent) 28%,transparent)}
+  .ym-bible-modal .hbw-par-head{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:520px){
+  .hb-bible .hbw-header{padding:12px 14px 10px}
+  .hb-bible .hbw-verses{padding:12px 14px 10px}
+  .hb-bible .hbw-footerhint{padding:9px 14px}
+  .ym-bible-modal .hbw-act .txt{display:none}
+  .ym-bible-modal .hbw-act,.ym-bible-modal .hbw-x{width:38px;height:38px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .hb-bible .hbw-card,.ym-bible-modal .hbw-backdrop,.ym-bible-modal .hbw-panel,.hb-bible .hbw-foot-arrow{transition:none!important}
 }
 `;
     document.head.appendChild(style);
@@ -10282,7 +10620,1223 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     return wrap;
   }
 
-  /* ══════════════ Bible widget ══════════════ */
+  /* ══════════════ Bible widget (self-contained Youth editorial HBW) ══════════════ */
+  var _bibleModule = (function () {
+    var WORKER = 'https://bible.cecp.workers.dev';
+    var API_BASE = WORKER.replace(/\/$/, '');
+    var LS_PREFIX = 'HBW::';
+    var PREFS_KEY = 'HBW::ym-bible-prefs';
+    var PRIMARY_LOCAL = 'CUNPSS';
+    var PRIMARY_YV = 'YV:';
+    var DEFAULT_PRIMARY = PRIMARY_LOCAL;
+
+    var CFI = function (p, cls) {
+      return '<svg class="cfi' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+    };
+    var ICONS = {
+      book: CFI('<path d="M12 6.4C10.4 5.3 8.3 5 6 5.2 4.9 5.3 4 6.2 4 7.3v9.5c0 1 .9 1.8 2 1.7 2-.2 4.3.1 6 1.3 1.7-1.2 4-1.5 6-1.3 1.1.1 2-.7 2-1.7V7.3c0-1.1-.9-2-2-2.1-2.3-.2-4.4.1-6 1.2Z"/><path d="M12 6.4V18"/>'),
+      copy: CFI('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+      cast: CFI('<path d="M3 19h.01"/><path d="M7 19a4 4 0 0 0 -4 -4"/><path d="M11 19a8 8 0 0 0 -8 -8"/><path d="M15 19h3a2 2 0 0 0 2 -2v-10a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v1"/>'),
+      max: CFI('<path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/>', 'cfi-max'),
+      min: CFI('<path d="M15 19v-2a2 2 0 0 1 2 -2h2"/><path d="M15 5v2a2 2 0 0 0 2 2h2"/><path d="M5 15h2a2 2 0 0 1 2 2v2"/><path d="M5 9h2a2 2 0 0 0 2 -2v-2"/>', 'cfi-min'),
+      x: CFI('<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>'),
+    };
+
+    var DESIRED_T2 = [
+      { code: '', label: '无第二译本' },
+      { code: 'YV:36', label: 'CCB · 当代圣经 (简体)' },
+      { code: 'YV:140', label: 'RCUVSS · 和合本修订版 (简体)' },
+      { code: 'NR06', label: 'NR06 · Nuova Riveduta 2006 (Italiano)' },
+      { code: 'ESV', label: 'ESV · English Standard Version' },
+    ];
+
+    var BOOKS = [
+      {id:1,cn:'创世记',a:['csj']},{id:2,cn:'出埃及记',a:['caj']},{id:3,cn:'利未记',a:['lwj']},
+      {id:4,cn:'民数记',a:['msj']},{id:5,cn:'申命记',a:['smj']},{id:6,cn:'约书亚记',a:['ysaj']},
+      {id:7,cn:'士师记',a:['ssj']},{id:8,cn:'路得记',a:['ldj']},{id:9,cn:'撒母耳记上',a:['smesjs','smesj']},
+      {id:10,cn:'撒母耳记下',a:['smesjx','smesx']},{id:11,cn:'列王纪上',a:['lwjs']},{id:12,cn:'列王纪下',a:['lwjx']},
+      {id:13,cn:'历代志上',a:['ldzs']},{id:14,cn:'历代志下',a:['ldzx']},{id:15,cn:'以斯拉记',a:['yslj']},
+      {id:16,cn:'尼希米记',a:['nxmj']},{id:17,cn:'以斯帖记',a:['ystj']},{id:18,cn:'约伯记',a:['ybj']},
+      {id:19,cn:'诗篇',a:['sp']},{id:20,cn:'箴言',a:['zy']},{id:21,cn:'传道书',a:['cds']},
+      {id:22,cn:'雅歌',a:['yg']},{id:23,cn:'以赛亚书',a:['ysys']},{id:24,cn:'耶利米书',a:['ylms']},
+      {id:25,cn:'耶利米哀歌',a:['ylmag']},{id:26,cn:'以西结书',a:['yxjs']},{id:27,cn:'但以理书',a:['dyls']},
+      {id:28,cn:'何西阿书',a:['hxas']},{id:29,cn:'约珥书',a:['yes']},{id:30,cn:'阿摩司书',a:['amss']},
+      {id:31,cn:'俄巴底亚书',a:['ebdys']},{id:32,cn:'约拿书',a:['yns']},{id:33,cn:'弥迦书',a:['mjs']},
+      {id:34,cn:'那鸿书',a:['nhs']},{id:35,cn:'哈巴谷书',a:['hbgs']},{id:36,cn:'西番雅书',a:['xfnys']},
+      {id:37,cn:'哈该书',a:['hgs']},{id:38,cn:'撒迦利亚书',a:['sjlys']},{id:39,cn:'玛拉基书',a:['mljs']},
+      {id:40,cn:'马太福音',a:['mtfy']},{id:41,cn:'马可福音',a:['mkfy']},{id:42,cn:'路加福音',a:['ljfy']},
+      {id:43,cn:'约翰福音',a:['yhfy']},{id:44,cn:'使徒行传',a:['stxc']},{id:45,cn:'罗马书',a:['lms']},
+      {id:46,cn:'哥林多前书',a:['gldqs']},{id:47,cn:'哥林多后书',a:['gldhs']},{id:48,cn:'加拉太书',a:['jlts']},
+      {id:49,cn:'以弗所书',a:['yfss']},{id:50,cn:'腓立比书',a:['flbs']},{id:51,cn:'歌罗西书',a:['glxs']},
+      {id:52,cn:'帖撒罗尼迦前书',a:['tslnjq']},{id:53,cn:'帖撒罗尼迦后书',a:['tslnjh']},{id:54,cn:'提摩太前书',a:['tmtqs']},
+      {id:55,cn:'提摩太后书',a:['tmths']},{id:56,cn:'提多书',a:['tds']},{id:57,cn:'腓利门书',a:['flms2']},
+      {id:58,cn:'希伯来书',a:['xbls']},{id:59,cn:'雅各书',a:['ygs']},{id:60,cn:'彼得前书',a:['bdqs']},
+      {id:61,cn:'彼得后书',a:['bdhs']},{id:62,cn:'约翰一书',a:['yhys']},{id:63,cn:'约翰二书',a:['yhes']},
+      {id:64,cn:'约翰三书',a:['yhss']},{id:65,cn:'犹大书',a:['yds']},{id:66,cn:'启示录',a:['qsl']},
+    ];
+
+    var BOOKNAME_EN = {1:'Genesis',2:'Exodus',3:'Leviticus',4:'Numbers',5:'Deuteronomy',6:'Joshua',7:'Judges',8:'Ruth',9:'1 Samuel',10:'2 Samuel',11:'1 Kings',12:'2 Kings',13:'1 Chronicles',14:'2 Chronicles',15:'Ezra',16:'Nehemiah',17:'Esther',18:'Job',19:'Psalms',20:'Proverbs',21:'Ecclesiastes',22:'Song of Songs',23:'Isaiah',24:'Jeremiah',25:'Lamentations',26:'Ezekiel',27:'Daniel',28:'Hosea',29:'Joel',30:'Amos',31:'Obadiah',32:'Jonah',33:'Micah',34:'Nahum',35:'Habakkuk',36:'Zephaniah',37:'Haggai',38:'Zechariah',39:'Malachi',40:'Matthew',41:'Mark',42:'Luke',43:'John',44:'Acts',45:'Romans',46:'1 Corinthians',47:'2 Corinthians',48:'Galatians',49:'Ephesians',50:'Philippians',51:'Colossians',52:'1 Thessalonians',53:'2 Thessalonians',54:'1 Timothy',55:'2 Timothy',56:'Titus',57:'Philemon',58:'Hebrews',59:'James',60:'1 Peter',61:'2 Peter',62:'1 John',63:'2 John',64:'3 John',65:'Jude',66:'Revelation'};
+    var BOOKNAME_IT = {1:'Genesi',2:'Esodo',3:'Levitico',4:'Numeri',5:'Deuteronomio',6:'Giosuè',7:'Giudici',8:'Rut',9:'1 Samuele',10:'2 Samuele',11:'1 Re',12:'2 Re',13:'1 Cronache',14:'2 Cronache',15:'Esdra',16:'Neemia',17:'Ester',18:'Giobbe',19:'Salmi',20:'Proverbi',21:'Ecclesiaste',22:'Cantico dei Cantici',23:'Isaia',24:'Geremia',25:'Lamentazioni',26:'Ezechiele',27:'Daniele',28:'Osea',29:'Gioele',30:'Amos',31:'Abdia',32:'Giona',33:'Michea',34:'Naum',35:'Abacuc',36:'Sofonia',37:'Aggeo',38:'Zaccaria',39:'Malachia',40:'Matteo',41:'Marco',42:'Luca',43:'Giovanni',44:'Atti',45:'Romani',46:'1 Corinzi',47:'2 Corinzi',48:'Galati',49:'Efesini',50:'Filippesi',51:'Colossesi',52:'1 Tessalonicesi',53:'2 Tessalonicesi',54:'1 Timoteo',55:'2 Timoteo',56:'Tito',57:'Filemone',58:'Ebrei',59:'Giacomo',60:'1 Pietro',61:'2 Pietro',62:'1 Giovanni',63:'2 Giovanni',64:'3 Giovanni',65:'Giuda',66:'Apocalisse'};
+    var USFM = {1:'GEN',2:'EXO',3:'LEV',4:'NUM',5:'DEU',6:'JOS',7:'JDG',8:'RUT',9:'1SA',10:'2SA',11:'1KI',12:'2KI',13:'1CH',14:'2CH',15:'EZR',16:'NEH',17:'EST',18:'JOB',19:'PSA',20:'PRO',21:'ECC',22:'SNG',23:'ISA',24:'JER',25:'LAM',26:'EZK',27:'DAN',28:'HOS',29:'JOL',30:'AMO',31:'OBA',32:'JON',33:'MIC',34:'NAM',35:'HAB',36:'ZEP',37:'HAG',38:'ZEC',39:'MAL',40:'MAT',41:'MRK',42:'LUK',43:'JHN',44:'ACT',45:'ROM',46:'1CO',47:'2CO',48:'GAL',49:'EPH',50:'PHP',51:'COL',52:'1TH',53:'2TH',54:'1TI',55:'2TI',56:'TIT',57:'PHM',58:'HEB',59:'JAS',60:'1PE',61:'2PE',62:'1JN',63:'2JN',64:'3JN',65:'JUD',66:'REV'};
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function t2LangKey(c) {
+      c = String(c || '');
+      if (!c) return '';
+      if (c === 'NR06') return 'it';
+      if (c === 'KJV' || c === 'ESV' || c === 'WEB') return 'en';
+      return '';
+    }
+    function t2BookName(id, code) {
+      var l = t2LangKey(code);
+      if (l === 'it') return BOOKNAME_IT[id] || '';
+      if (l === 'en') return BOOKNAME_EN[id] || '';
+      return '';
+    }
+    function refText(ref, t2, dual) {
+      var ex = (dual && t2) ? t2BookName(ref.book.id, t2) : '';
+      var bp = ex ? (ref.book.cn + ' ' + ex) : ref.book.cn;
+      if (ref.vStart == null) return bp + ' ' + ref.chapter;
+      if (ref.vStart === ref.vEnd) return bp + ' ' + ref.chapter + ':' + ref.vStart;
+      return bp + ' ' + ref.chapter + ':' + ref.vStart + '-' + ref.vEnd;
+    }
+
+    function stripAcc(s) {
+      try { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+      catch (e) { return String(s || ''); }
+    }
+    function bookKey(s) {
+      return stripAcc(String(s || '')).trim().toLowerCase()
+        .replace(/[．.]/g, '')
+        .replace(/[\u3000]/g, ' ')
+        .replace(/[''"]/g, '')
+        .replace(/[，,]/g, ' ')
+        .replace(/[：:]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    var aliasMap = new Map();
+    function addAlias(key, b) {
+      var k = bookKey(key);
+      if (!k) return;
+      aliasMap.set(k, b);
+      if (k.indexOf(' ') >= 0) aliasMap.set(k.replace(/\s+/g, ''), b);
+    }
+    BOOKS.forEach(function (b) {
+      (b.a || []).forEach(function (x) { addAlias(x, b); });
+      addAlias(b.cn, b);
+      addAlias(BOOKNAME_EN[b.id], b);
+      addAlias(BOOKNAME_IT[b.id], b);
+      if (USFM[b.id]) {
+        addAlias(USFM[b.id], b);
+        addAlias(String(USFM[b.id]).toLowerCase(), b);
+      }
+    });
+
+    function san(s) {
+      return String(s || '').replace(/[\u3000]/g, ' ').replace(/[，,]/g, ' ').replace(/[：:]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function parseRef(input) {
+      var raw = bookKey(san(input));
+      var tk = raw.split(' ').filter(Boolean);
+      if (tk.length < 2) return { ok: false, err: '格式：经卷/书名 章 起节 终节（终节可省略）例：csj 1 3 7 / Genesis 1 3 7' };
+      var book = null, bi = 1;
+      var maxLen = Math.min(4, tk.length - 1);
+      for (var len = maxLen; len >= 1; len--) {
+        var key = tk.slice(0, len).join(' ');
+        var b = aliasMap.get(key);
+        if (b) { book = b; bi = len; break; }
+        var key2 = tk.slice(0, len).join('');
+        var b2 = aliasMap.get(key2);
+        if (b2) { book = b2; bi = len; break; }
+      }
+      if (!book) return { ok: false, err: '找不到经卷缩写/名称：' + tk[0] };
+      var ch = parseInt(tk[bi], 10);
+      if (!(ch > 0)) return { ok: false, err: '章号不对：' + tk[bi] };
+      var vs = null, ve = null;
+      var t2 = tk[bi + 1];
+      if (t2) {
+        if (t2.indexOf('-') >= 0) {
+          var parts = t2.split('-').map(function (x) { return parseInt(x, 10); });
+          if (parts[0] > 0) vs = parts[0];
+          if (parts[1] > 0) ve = parts[1];
+        } else {
+          var a = parseInt(t2, 10);
+          if (a > 0) vs = a;
+        }
+      }
+      var t3 = tk[bi + 2];
+      if (t3 && vs != null) {
+        var bEnd = parseInt(t3, 10);
+        if (bEnd > 0) ve = bEnd;
+      }
+      if (vs != null && ve == null) ve = vs;
+      return { ok: true, book: book, chapter: ch, vStart: vs, vEnd: ve, whole: vs == null };
+    }
+    function sliceRange(arr, ref) {
+      if (ref.vStart == null || ref.vEnd == null) return arr || [];
+      var a = ref.vStart, b = ref.vEnd;
+      return (arr || []).filter(function (x) {
+        var n = Number(x.verse);
+        return Number.isFinite(n) && n >= a && n <= b;
+      });
+    }
+    function mkRange(a, b) {
+      var out = [];
+      for (var i = a; i <= b; i++) out.push(i);
+      return out;
+    }
+
+    function readJsonLS(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+    }
+    function writeJsonLS(key, obj) {
+      try { localStorage.setItem(key, JSON.stringify(obj || {})); } catch (e) {}
+    }
+    function removeLS(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    async function fetchJson(url, ms) {
+      var timeoutMs = ms || 9000;
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var t = null;
+      if (ctrl) t = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, timeoutMs);
+      try {
+        var r = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        if (!r.ok) {
+          var tx = await r.text().catch(function () { return ''; });
+          throw new Error(r.status + ' ' + tx.slice(0, 120));
+        }
+        return await r.json();
+      } finally {
+        if (t) clearTimeout(t);
+      }
+    }
+    async function cfGet(trans, bookId, ch, ref) {
+      var u = new URL(API_BASE + '/');
+      u.searchParams.set('translations', (trans || []).join(','));
+      u.searchParams.set('book', String(bookId));
+      u.searchParams.set('chapter', String(ch));
+      if (ref && ref.vStart != null && ref.vEnd != null) {
+        u.searchParams.set('verses', mkRange(ref.vStart, ref.vEnd).join(','));
+      }
+      var j = await fetchJson(u.toString());
+      if (j && j.ok) return j;
+      if (j && j.translations) return { ok: true, data: j.translations };
+      throw new Error((j && j.error) || 'CF失败');
+    }
+
+    var __bmReady = false;
+    async function ensureBookMap() {
+      if (__bmReady) return;
+      var ck = 'HBW::BOOKMAP_CACHE';
+      try {
+        var c = JSON.parse(localStorage.getItem(ck) || 'null');
+        if (c && c.idToPy) {
+          BOOKS.forEach(function (b) {
+            b.py = c.idToPy[String(b.id)] || b.py;
+            if (b.py) addAlias(b.py, b);
+          });
+          __bmReady = true;
+          return;
+        }
+      } catch (_) {}
+      try {
+        var j = await fetchJson(API_BASE + '/books');
+        var bySN = j && j.data && j.data.bySN;
+        if (!bySN) throw new Error('missing bySN');
+        var m = {};
+        Object.keys(bySN).forEach(function (sn) {
+          var rec = bySN[sn] || {};
+          if (rec.PY) m[String(sn)] = String(rec.PY);
+        });
+        BOOKS.forEach(function (b) {
+          b.py = m[String(b.id)] || b.py;
+          if (b.py) addAlias(b.py, b);
+        });
+        __bmReady = true;
+        writeJsonLS(ck, { idToPy: m, at: Date.now() });
+      } catch (e) {
+        __bmReady = true;
+      }
+    }
+
+    var BOLLS = {
+      async par(trans, bookId, ch, verses) {
+        var r = await fetch('https://bolls.life/get-parallel-verses/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ translations: trans, book: bookId, chapter: ch, verses: verses }),
+        });
+        if (!r.ok) throw new Error('bolls par ' + r.status);
+        return r.json();
+      },
+      async txt(tr, bookId, ch) {
+        var r = await fetch('https://bolls.life/get-text/' + encodeURIComponent(tr) + '/' + bookId + '/' + ch + '/');
+        if (!r.ok) throw new Error('bolls txt ' + r.status);
+        return r.json();
+      },
+    };
+
+    var YV_PFXS = ['/proxy', ''];
+    var __yvPfx = null;
+    async function yvFetch(path) {
+      var tries = __yvPfx ? [__yvPfx] : YV_PFXS;
+      var le = null;
+      for (var i = 0; i < tries.length; i++) {
+        var p = tries[i];
+        try {
+          var r = await fetch(API_BASE + p + path);
+          if (r.ok) { __yvPfx = p; return r.json(); }
+          var t = await r.text().catch(function () { return ''; });
+          le = Object.assign(new Error('YV ' + r.status + ' ' + t.slice(0, 80)), { __status: r.status });
+        } catch (e) { le = e; }
+      }
+      throw le || new Error('YV失败');
+    }
+    function yvPID(ref) {
+      var u = USFM[ref.book.id];
+      if (!u) throw new Error('USFM缺失');
+      if (ref.vStart == null) return u + '.' + ref.chapter;
+      if (ref.vStart === ref.vEnd) return u + '.' + ref.chapter + '.' + ref.vStart;
+      var parts = [];
+      for (var v = ref.vStart; v <= ref.vEnd; v++) parts.push(u + '.' + ref.chapter + '.' + v);
+      return parts.join('+');
+    }
+    function yvPassage(bId, pId) {
+      return yvFetch('/v1/bibles/' + encodeURIComponent(bId) + '/passages/' + encodeURIComponent(pId) + '?format=text');
+    }
+    function yvNorm(j, ref) {
+      var p = (j && j.data) || j;
+      var st = (p && (p.verses || p.verse_objects)) || null;
+      if (Array.isArray(st) && st.length) {
+        return sliceRange(st.map(function (v) {
+          return { verse: String(v.verse || v.number || v.verse_number || ''), text: String(v.text || v.content || '').trim() };
+        }).filter(function (x) { return x.text; }), ref);
+      }
+      var raw = (p && typeof p.content === 'string') ? p.content
+        : (p && typeof p.text === 'string') ? p.text
+        : (p && Array.isArray(p.passages) && p.passages[0]) ? (p.passages[0].content || p.passages[0].text || '') : '';
+      raw = String(raw || '').trim();
+      if (!raw) return [];
+      var raw2 = raw.replace(/\r/g, '\n').replace(/\n{2,}/g, '\n').trim();
+      var parsed = [];
+      raw2.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (l) {
+        var m = l.match(/^(\d{1,3})[\s\u00A0]+(.+)$/);
+        if (m) parsed.push({ verse: String(+m[1]), text: String(m[2]).trim() });
+      });
+      return parsed.length >= 2 ? sliceRange(parsed, ref) : [{ verse: '', text: raw2 }];
+    }
+    async function yvGet(bId, ref) {
+      if (ref.vStart == null) return yvNorm(await yvPassage(bId, yvPID(ref)), ref);
+      if (ref.vStart !== ref.vEnd) {
+        var u = USFM[ref.book.id];
+        var results = [];
+        for (var v = ref.vStart; v <= ref.vEnd; v++) {
+          try {
+            var j = await yvPassage(bId, u + '.' + ref.chapter + '.' + v);
+            var text = (j && typeof j.content === 'string') ? j.content.trim() : (j && typeof j.text === 'string') ? j.text.trim() : '';
+            if (text) results.push({ verse: String(v), text: text });
+          } catch (_) {}
+        }
+        if (results.length) return results;
+      }
+      try {
+        var single = yvNorm(await yvPassage(bId, yvPID(ref)), ref);
+        if (single && single.length) return single;
+        throw new Error('空');
+      } catch (e) {
+        if (e.__status === 404 || e.__status === 400) {
+          var u2 = USFM[ref.book.id];
+          var all = yvNorm(await yvPassage(bId, u2 + '.' + ref.chapter), Object.assign({}, ref, { vStart: null, vEnd: null }));
+          var s = sliceRange(all, ref);
+          if (s && s.length) return s;
+        }
+        throw e;
+      }
+    }
+
+    async function p1Fetch(primary, ref) {
+      if (String(primary || '').indexOf(PRIMARY_YV) === 0) return yvGet(String(primary).slice(3), ref);
+      var j = await cfGet(['CUNPSS'], ref.book.id, ref.chapter, ref);
+      return sliceRange((j && j.data && j.data.CUNPSS) || [], ref).map(function (x) {
+        return { verse: String(x.verse), text: String(x.text || '') };
+      });
+    }
+    async function p2Fetch(t2, ref) {
+      if (!t2) return [];
+      if (String(t2).toUpperCase() === 'NR06') {
+        var j = await cfGet(['NR06'], ref.book.id, ref.chapter, ref);
+        return sliceRange((j && j.data && j.data.NR06) || [], ref).map(function (x) {
+          return { verse: String(x.verse), text: String(x.text || '') };
+        });
+      }
+      if (String(t2).indexOf('YV:') === 0) return yvGet(String(t2).slice(3), ref);
+      if (ref.vStart != null && ref.vEnd != null) {
+        var r = await BOLLS.par([t2], ref.book.id, ref.chapter, mkRange(ref.vStart, ref.vEnd));
+        return ((r && r[0]) || []).map(function (x) { return { verse: String(x.verse || ''), text: String(x.text || '') }; });
+      }
+      var rt = await BOLLS.txt(t2, ref.book.id, ref.chapter);
+      return (rt || []).map(function (x) { return { verse: String(x.verse || ''), text: String(x.text || '') }; });
+    }
+
+    function clean(s) { return String(s || '').replace(/\s{2,}/g, ' ').trim(); }
+    function t2Lbl(code) {
+      var f = DESIRED_T2.find(function (x) { return x.code === code; });
+      return f ? f.label : (code || '无');
+    }
+    function shortT2Code(code) {
+      if (!code) return '';
+      if (code === 'YV:36') return 'CCB';
+      if (code === 'YV:140') return 'RCUVSS';
+      return code;
+    }
+
+    function renderLines(elBox, arr, isT2, limit) {
+      elBox.innerHTML = '';
+      arr = arr || [];
+      if (!arr.length) {
+        elBox.innerHTML = '<div class="hbw-help">（该译本此段经文暂无）</div>';
+        return;
+      }
+      var use = limit && arr.length > limit ? arr.slice(0, limit) : arr;
+      for (var i = 0; i < use.length; i++) {
+        var v = use[i];
+        var vn = (v && v.verse != null) ? String(v.verse) : '';
+        var tx = clean(v && v.text);
+        var d = document.createElement('div');
+        d.className = 'hbw-line' + (isT2 ? ' hbw-t2' : '');
+        d.innerHTML = vn ? '<span class="hbw-vn">' + escHtml(vn) + '</span><span>' + escHtml(tx) + '</span>' : '<span>' + escHtml(tx) + '</span>';
+        elBox.appendChild(d);
+      }
+      if (limit && arr.length > limit) {
+        var m = document.createElement('div');
+        m.className = 'hbw-help';
+        m.textContent = '… 共 ' + arr.length + ' 节，点击展开全文';
+        elBox.appendChild(m);
+      }
+    }
+
+    function renderParallelAligned(elBox, v1, v2) {
+      elBox.innerHTML = '';
+      v1 = v1 || [];
+      v2 = v2 || [];
+      if (!v1.length && !v2.length) {
+        elBox.innerHTML = '<div class="hbw-help">（该段经文暂无）</div>';
+        return;
+      }
+      var m1 = new Map(), m2 = new Map();
+      v1.forEach(function (x) { var k = String(x && x.verse != null ? x.verse : ''); if (k !== '') m1.set(k, clean(x.text)); });
+      v2.forEach(function (x) { var k = String(x && x.verse != null ? x.verse : ''); if (k !== '') m2.set(k, clean(x.text)); });
+      var p1 = v1.filter(function (x) { return String(x && x.verse != null ? x.verse : '') === ''; }).map(function (x) { return clean(x.text); }).filter(Boolean).join('\n');
+      var p2 = v2.filter(function (x) { return String(x && x.verse != null ? x.verse : '') === ''; }).map(function (x) { return clean(x.text); }).filter(Boolean).join('\n');
+      if (p1 || p2) {
+        var spanRow = document.createElement('div');
+        spanRow.className = 'hbw-p-row hbw-p-span';
+        spanRow.innerHTML = '<div class="hbw-p-cell hbw-p-span"><div class="hbw-p-line">' + escHtml(p1 || p2) + '</div></div>';
+        elBox.appendChild(spanRow);
+      }
+      var order = [];
+      var seen = new Set();
+      var pushKey = function (k) { if (!k || seen.has(k)) return; seen.add(k); order.push(k); };
+      v1.forEach(function (x) { pushKey(String(x && x.verse != null ? x.verse : '')); });
+      v2.forEach(function (x) { pushKey(String(x && x.verse != null ? x.verse : '')); });
+      if (order.every(function (k) { return /^\d+$/.test(k); })) {
+        order.sort(function (a, b) { return Number(a) - Number(b); });
+      }
+      order.forEach(function (k) {
+        var t1 = m1.get(k), t2 = m2.get(k);
+        var row = document.createElement('div');
+        row.className = 'hbw-p-row';
+        var left = document.createElement('div');
+        left.className = 'hbw-p-cell';
+        left.innerHTML = t1
+          ? '<div class="hbw-p-line"><span class="hbw-vn">' + escHtml(k) + '</span><span>' + escHtml(t1) + '</span></div>'
+          : '<div class="hbw-p-line hbw-p-miss"><span class="hbw-vn">' + escHtml(k) + '</span><span>（此译本缺少该节）</span></div>';
+        var right = document.createElement('div');
+        right.className = 'hbw-p-cell';
+        right.innerHTML = t2
+          ? '<div class="hbw-p-line t2"><span class="hbw-vn">' + escHtml(k) + '</span><span>' + escHtml(t2) + '</span></div>'
+          : '<div class="hbw-p-line t2 hbw-p-miss"><span class="hbw-vn">' + escHtml(k) + '</span><span>（此译本缺少该节）</span></div>';
+        row.appendChild(left);
+        row.appendChild(right);
+        elBox.appendChild(row);
+      });
+    }
+
+    function buildCands() {
+      var out = [];
+      BOOKS.forEach(function (b) {
+        var al = new Set();
+        var pushA = function (s) {
+          var k = bookKey(s);
+          if (!k) return;
+          al.add(k);
+          if (k.indexOf(' ') >= 0) al.add(k.replace(/\s+/g, ''));
+        };
+        (b.a || []).forEach(pushA);
+        if (b.py) pushA(b.py);
+        pushA(b.cn);
+        pushA(BOOKNAME_EN[b.id]);
+        pushA(BOOKNAME_IT[b.id]);
+        if (USFM[b.id]) pushA(USFM[b.id]);
+        al.forEach(function (code) { out.push({ id: b.id, cn: b.cn, code: code }); });
+      });
+      var seen = new Set();
+      return out.filter(function (x) {
+        var k = x.id + '::' + x.code;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    }
+    var __CANDS = buildCands();
+    function bestCands(prefix, lim) {
+      var p = bookKey(prefix);
+      if (!p) return [];
+      var h = [];
+      for (var i = 0; i < __CANDS.length; i++) {
+        if (__CANDS[i].code.indexOf(p) === 0) h.push(__CANDS[i]);
+      }
+      h.sort(function (a, b) { return a.code.length - b.code.length; });
+      return h.slice(0, lim || 10);
+    }
+
+    function setVH(modal) {
+      try { modal.style.setProperty('--hbw-vh', Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight) + 'px'); } catch (_) {}
+    }
+
+    var __LY = 0;
+    function lockScroll() {
+      __LY = window.scrollY || document.documentElement.scrollTop || 0;
+      var st = document.getElementById('hbw-lock-st');
+      if (!st) { st = document.createElement('style'); st.id = 'hbw-lock-st'; document.head.appendChild(st); }
+      st.textContent = 'html,body{overflow:hidden!important}';
+    }
+    function unlockScroll() {
+      var st = document.getElementById('hbw-lock-st');
+      if (!st) { st = document.createElement('style'); st.id = 'hbw-lock-st'; document.head.appendChild(st); }
+      st.textContent = 'html,body{scroll-behavior:auto!important}';
+      window.scrollTo(0, __LY);
+      document.documentElement.scrollTop = __LY;
+      document.body.scrollTop = __LY;
+      setTimeout(function () { var elSt = document.getElementById('hbw-lock-st'); if (elSt) elSt.remove(); }, 120);
+    }
+
+    function bindDrag(modal, panel, handle) {
+      if (handle.__hbw_drag_bound) return;
+      handle.__hbw_drag_bound = true;
+      var bd = modal.querySelector('.hbw-backdrop');
+      var sc = modal.querySelector('.hbw-scroll');
+      var setY = function (y) { panel.style.transform = 'translate3d(0,' + y + 'px,0)'; panel.__hbw_y = y; };
+      var cleanup = function () {
+        modal.classList.remove('hbw-dragging');
+        if (sc) sc.style.overflowY = '';
+        panel.style.transform = '';
+        panel.__hbw_y = 0;
+        if (bd) bd.style.opacity = '';
+      };
+      var maxD = function () { return Math.max(140, panel.getBoundingClientRect().height - 70); };
+      var maxU = function () { return Math.max(120, ((window.visualViewport && window.visualViewport.height) || window.innerHeight) - 180); };
+      var drag = false, sy = 0, ly = 0, lt = 0, vy = 0;
+      var begin = function (cy) {
+        if (!modal.classList.contains('is-open')) return;
+        drag = true;
+        modal.classList.remove('hbw-stable');
+        modal.classList.add('hbw-dragging');
+        sy = cy; ly = cy; lt = performance.now(); vy = 0;
+        if (sc) sc.style.overflowY = 'hidden';
+      };
+      var move = function (cy) {
+        if (!drag) return;
+        var now = performance.now();
+        var dy = cy - sy, d = maxD(), u = maxU();
+        var y = Math.max(-u, Math.min(d, dy));
+        var dt = now - lt;
+        if (dt > 0) vy = (cy - ly) / dt;
+        ly = cy; lt = now;
+        setY(y);
+        if (bd) {
+          var p = Math.max(0, Math.min(1, y / d));
+          bd.style.opacity = String(1 - p * 0.45);
+        }
+      };
+      var end = function () {
+        if (!drag) return;
+        drag = false;
+        var y = panel.__hbw_y || 0, d = maxD(), u = maxU();
+        var shouldClose = (y > d * 0.32) || (vy > 0.9);
+        var shouldExpand = (y < -u * 0.18) || (vy < -0.9);
+        cleanup();
+        if (shouldClose) { if (modal.__close) modal.__close(); return; }
+        if (shouldExpand) modal.classList.add('hbw-expanded');
+        requestAnimationFrame(function () { if (modal.classList.contains('is-open')) modal.classList.add('hbw-stable'); });
+      };
+      handle.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        begin(e.clientY);
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault(); e.stopPropagation();
+      }, { passive: false });
+      handle.addEventListener('pointermove', function (e) { move(e.clientY); }, { passive: true });
+      handle.addEventListener('pointerup', end, { passive: true });
+      handle.addEventListener('pointercancel', end, { passive: true });
+      handle.addEventListener('touchstart', function (e) {
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        begin(t.clientY);
+        e.preventDefault(); e.stopPropagation();
+      }, { passive: false });
+      handle.addEventListener('touchmove', function (e) {
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        move(t.clientY);
+        e.preventDefault(); e.stopPropagation();
+      }, { passive: false });
+      handle.addEventListener('touchend', function (e) { end(); e.preventDefault(); e.stopPropagation(); }, { passive: false });
+      handle.addEventListener('touchcancel', end, { passive: true });
+      modal.__hbw_drag_cleanup = cleanup;
+    }
+
+    function fillT2(sel) {
+      sel.innerHTML = '';
+      DESIRED_T2.forEach(function (it) {
+        var op = document.createElement('option');
+        op.value = it.code;
+        op.textContent = it.label;
+        sel.appendChild(op);
+      });
+    }
+
+    function ensureModal() {
+      var old = document.querySelector('.ym-bible-modal');
+      if (old) return old;
+      var modal = document.createElement('div');
+      modal.className = 'hbw hbw-modal ym-bible-modal is-hidden';
+      modal.innerHTML =
+        '<div class="hbw-backdrop" data-close="1"></div>' +
+        '<div class="hbw-panel" role="dialog" aria-modal="true" aria-label="圣经阅读">' +
+          '<div class="hbw-handle" data-handle></div>' +
+          '<div class="hbw-panelbar">' +
+            '<div class="hbw-title"><span class="hbw-title-ico">' + ICONS.book + '</span><span data-title>经文</span></div>' +
+            '<div class="hbw-actions">' +
+              '<div class="hbw-shortcut-badge" title="按等号键快速打开"><kbd>=</kbd> 快速打开</div>' +
+              '<button type="button" class="hbw-act" data-copy title="复制经文"><span class="hbw-act-icon">' + ICONS.copy + '</span><span class="txt">复制</span></button>' +
+              '<button type="button" class="hbw-act" data-pres title="投屏"><span class="hbw-act-icon">' + ICONS.cast + '</span><span class="txt">投屏</span></button>' +
+              '<button type="button" class="hbw-act" data-fs title="全屏" aria-pressed="false"><span class="hbw-act-icon">' + ICONS.max + ICONS.min + '</span><span class="txt">全屏</span></button>' +
+              '<button type="button" class="hbw-x" data-close="1" aria-label="关闭">' + ICONS.x + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hbw-scroll">' +
+            '<div class="hbw-controls">' +
+              '<div class="hbw-topbar">' +
+                '<div class="hbw-top-left">' +
+                  '<span>双译本对照</span>' +
+                  '<label class="hbw-switch" title="显示/隐藏第二译本">' +
+                    '<input type="checkbox" data-dual><span class="hbw-knob"></span>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="hbw-top-right">' +
+                  '<label class="hbw-field"><span>主译本</span>' +
+                    '<select class="hbw-select" data-primary><option value="CUNPSS">CUNPSS · 和合本（默认）</option></select>' +
+                  '</label>' +
+                  '<label class="hbw-field"><span>第二译本</span>' +
+                    '<select class="hbw-select" data-t2></select>' +
+                  '</label>' +
+                '</div>' +
+              '</div>' +
+              '<div class="hbw-row" data-row>' +
+                '<input class="hbw-input" data-input placeholder="例如：csj 2 5 7 / Genesis 2 5 7 / Genesi 2 5 7">' +
+                '<button type="button" class="hbw-btn" data-open>打开</button>' +
+                '<button type="button" class="hbw-btn hbw-ghost" data-reset>回到默认</button>' +
+                '<div class="hbw-ac" data-ac></div>' +
+              '</div>' +
+              '<div class="hbw-help" data-status></div>' +
+              '<div class="hbw-help">速记：<code>经卷/书名 章 起节 终节</code>（终节可省略）· 快捷键 <kbd>=</kbd> 打开 · <kbd>F5</kbd> 投屏</div>' +
+            '</div>' +
+            '<div class="hbw-result">' +
+              '<div class="hbw-box" data-solo>' +
+                '<h4 data-sh1></h4>' +
+                '<div data-solo-v></div>' +
+              '</div>' +
+              '<div class="hbw-box" data-parbox style="display:none">' +
+                '<div class="hbw-par-head"><h4 data-ph1></h4><h4 data-ph2></h4></div>' +
+                '<div class="hbw-par" data-par></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+
+      var fsBtn = modal.querySelector('[data-fs]');
+      var presBtn = modal.querySelector('[data-pres]');
+      var copyBtn = modal.querySelector('[data-copy]');
+      var panel = modal.querySelector('.hbw-panel');
+      var result = modal.querySelector('.hbw-result');
+      var mIn = modal.querySelector('[data-input]');
+      var mAC = modal.querySelector('[data-ac]');
+
+      var setFsLabel = function () {
+        var on = !!document.fullscreenElement;
+        if (fsBtn) {
+          fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var t = fsBtn.querySelector('.txt');
+          if (t) t.textContent = on ? '退出' : '全屏';
+        }
+      };
+      function calcPresFontSize() {
+        return Math.min(Math.round(18 * window.innerWidth / 420), 52);
+      }
+      function applyPresFontSize() {
+        if (!modal.classList.contains('hbw-pres')) return;
+        var fs = calcPresFontSize();
+        modal.querySelectorAll('.hbw-line,.hbw-p-line').forEach(function (node) {
+          node.style.fontSize = fs + 'px';
+          node.style.lineHeight = '1.65';
+        });
+        modal.querySelectorAll('.hbw-vn').forEach(function (node) {
+          node.style.fontSize = Math.round(fs * 0.6) + 'px';
+        });
+      }
+      function enterPres() {
+        modal.classList.add('hbw-pres');
+        applyPresFontSize();
+        setTimeout(function () {
+          try {
+            result.scrollTop = 0;
+            var firstBox = result.querySelector('.hbw-box');
+            if (firstBox) firstBox.scrollIntoView({ block: 'start' });
+          } catch (_) {}
+        }, 80);
+        try { if (panel.requestFullscreen) panel.requestFullscreen(); } catch (_) {}
+        if (presBtn) { var t = presBtn.querySelector('.txt'); if (t) t.textContent = '退出投屏'; }
+      }
+      function exitPres(fromFsEvent) {
+        modal.classList.remove('hbw-pres');
+        modal.querySelectorAll('.hbw-line,.hbw-p-line').forEach(function (node) {
+          node.style.fontSize = '';
+          node.style.lineHeight = '';
+        });
+        modal.querySelectorAll('.hbw-vn').forEach(function (node) { node.style.fontSize = ''; });
+        result.scrollTop = 0;
+        if (!fromFsEvent) {
+          try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) {}
+        }
+        if (presBtn) { var t = presBtn.querySelector('.txt'); if (t) t.textContent = '投屏'; }
+      }
+      function togglePres() {
+        if (modal.classList.contains('hbw-pres')) exitPres(false);
+        else enterPres();
+      }
+      modal.__exitPres = exitPres;
+      modal.__applyPresFontSize = applyPresFontSize;
+
+      var fsCb = function () {
+        var on = !!document.fullscreenElement;
+        setFsLabel();
+        if (!on && modal.classList.contains('hbw-pres')) exitPres(true);
+      };
+      document.addEventListener('fullscreenchange', fsCb);
+      modal.__hbw_fs_cleanup = function () { document.removeEventListener('fullscreenchange', fsCb); };
+      if (fsBtn) {
+        fsBtn.addEventListener('click', async function (e) {
+          e.preventDefault(); e.stopPropagation();
+          try {
+            if (!document.fullscreenElement) {
+              await (panel.requestFullscreen ? panel.requestFullscreen() : modal.requestFullscreen && modal.requestFullscreen());
+            } else if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            }
+          } catch (_) {}
+          setFsLabel();
+        });
+      }
+      if (presBtn) {
+        presBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); togglePres(); });
+      }
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var text = modal.__copyPayload ? modal.__copyPayload() : '';
+          if (!text) return;
+          ymCopyText(text).then(function () { ymShowToast('已复制经文'); }).catch(function () {});
+        });
+      }
+      window.addEventListener('resize', applyPresFontSize, { passive: true });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'F5' && modal.classList.contains('is-open')) {
+          e.preventDefault();
+          togglePres();
+        }
+      });
+
+      mIn.addEventListener('focus', function () {
+        modal.classList.add('hbw-stable');
+        setTimeout(function () { try { mIn.scrollIntoView({ block: 'center' }); } catch (_) {} }, 50);
+      });
+
+      var acItems = [], acIdx = -1;
+      var closeAC = function () { mAC.classList.remove('is-open'); mAC.innerHTML = ''; acItems = []; acIdx = -1; };
+      var setAct = function (i) {
+        var rows = mAC.querySelectorAll('.hbw-ac-item');
+        rows.forEach(function (r) { r.classList.remove('is-active'); });
+        if (i >= 0 && i < acItems.length) {
+          if (rows[i]) rows[i].classList.add('is-active');
+          acIdx = i;
+        } else {
+          acIdx = -1;
+        }
+      };
+      var pick = function (code) {
+        mIn.value = String(code || '').trim() + ' ';
+        closeAC();
+        if (modal.__triggerOpen) modal.__triggerOpen();
+        try { mIn.setSelectionRange(mIn.value.length, mIn.value.length); } catch (_) {}
+        mIn.focus();
+      };
+      var openAC = function (list) {
+        mAC.innerHTML = '';
+        acItems = list || [];
+        acIdx = -1;
+        if (!acItems.length) { closeAC(); return; }
+        acItems.forEach(function (it) {
+          var row = document.createElement('div');
+          row.className = 'hbw-ac-item';
+          row.innerHTML =
+            '<div class="hbw-ac-left"><span class="hbw-ac-code">' + escHtml(it.code) + '</span>' +
+            '<span class="hbw-ac-name">' + escHtml(it.cn) + '</span></div><div class="hbw-ac-right">书卷</div>';
+          row.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          row.addEventListener('click', function () { pick(it.code); });
+          mAC.appendChild(row);
+        });
+        var h = document.createElement('div');
+        h.className = 'hbw-ac-hint';
+        h.textContent = '↑↓ 选择 · Enter 确认 · Esc 关闭';
+        mAC.appendChild(h);
+        mAC.classList.add('is-open');
+      };
+
+      var dbT = null;
+      mIn.addEventListener('input', function () {
+        var raw = san(mIn.value);
+        var tk0 = raw.split(' ')[0] || '';
+        var hasCh = /\s+\d+/.test(raw);
+        if (tk0 && !hasCh) openAC(bestCands(tk0, 10));
+        else closeAC();
+        if (hasCh) {
+          if (dbT) clearTimeout(dbT);
+          dbT = setTimeout(function () { if (modal.__triggerOpen) modal.__triggerOpen(); }, 350);
+        }
+      });
+      mIn.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeAC(); return; }
+        var op = mAC.classList.contains('is-open');
+        if (op && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          var n = acItems.length;
+          if (!n) return;
+          setAct(e.key === 'ArrowDown' ? (acIdx + 1 + n) % n : (acIdx - 1 + n) % n);
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (op) {
+            if (acIdx < 0 && acItems.length) setAct(0);
+            if (acIdx >= 0 && acItems[acIdx]) { pick(acItems[acIdx].code); return; }
+          }
+          closeAC();
+          if (modal.__triggerOpen) modal.__triggerOpen();
+          return;
+        }
+        if (op && e.key === 'Tab' && acItems.length) {
+          e.preventDefault();
+          if (acIdx < 0) setAct(0);
+          if (acIdx >= 0 && acItems[acIdx]) pick(acItems[acIdx].code);
+        }
+      });
+
+      modal.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t === mIn || mAC.contains(t)) return;
+        var closer = t && t.closest ? t.closest('[data-close="1"]') : (t && t.getAttribute && t.getAttribute('data-close') === '1' ? t : null);
+        if (closer) { modal.__close(); return; }
+        closeAC();
+      });
+
+      document.addEventListener('keydown', async function (e) {
+        if (e.key !== 'Escape' || !modal.classList.contains('is-open')) return;
+        if (modal.classList.contains('hbw-pres')) {
+          e.preventDefault(); e.stopPropagation();
+          exitPres(false);
+          return;
+        }
+        if (document.fullscreenElement) {
+          e.preventDefault(); e.stopPropagation();
+          try { if (document.exitFullscreen) await document.exitFullscreen(); } catch (_) {}
+          return;
+        }
+        modal.__close();
+      });
+
+      modal.__open = function () {
+        closeAC();
+        modal.classList.remove('is-hidden', 'hbw-stable');
+        setVH(modal);
+        modal.classList.remove('hbw-expanded');
+        requestAnimationFrame(function () { modal.classList.add('is-open'); });
+        var stable = function () { if (modal.classList.contains('is-open')) modal.classList.add('hbw-stable'); };
+        clearTimeout(modal.__hbw_st);
+        modal.__hbw_st = setTimeout(stable, 320);
+        if (panel && !panel.__hbw_sb) {
+          panel.__hbw_sb = true;
+          panel.addEventListener('transitionend', function (ev) { if (ev.propertyName === 'transform') stable(); });
+        }
+        lockScroll();
+        var vv = window.visualViewport;
+        var onR = function () { setVH(modal); };
+        modal.__hbw_onResize = onR;
+        window.addEventListener('resize', onR, { passive: true });
+        window.addEventListener('orientationchange', onR, { passive: true });
+        if (vv) vv.addEventListener('resize', onR, { passive: true });
+        var handle = modal.querySelector('[data-handle]');
+        if (panel && handle) bindDrag(modal, panel, handle);
+        setFsLabel();
+      };
+
+      modal.__close = function () {
+        try { if (modal.__hbw_drag_cleanup) modal.__hbw_drag_cleanup(); } catch (_) {}
+        try { if (modal.classList.contains('hbw-pres')) exitPres(false); } catch (_) {}
+        try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) {}
+        modal.classList.remove('hbw-expanded', 'hbw-stable');
+        if (panel) void panel.offsetHeight;
+        requestAnimationFrame(function () {
+          modal.classList.remove('is-open');
+          unlockScroll();
+          var vv = window.visualViewport, onR = modal.__hbw_onResize;
+          if (onR) {
+            window.removeEventListener('resize', onR);
+            window.removeEventListener('orientationchange', onR);
+            if (vv) vv.removeEventListener('resize', onR);
+          }
+          setTimeout(function () { if (!modal.classList.contains('is-open')) modal.classList.add('is-hidden'); }, 260);
+        });
+      };
+
+      return modal;
+    }
+
+    var _shortcutBound = false;
+    function bindGlobalShortcut() {
+      if (_shortcutBound) return;
+      _shortcutBound = true;
+      document.addEventListener('keydown', function (e) {
+        var t = e.target;
+        var tag = (t && t.tagName ? t.tagName : '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+        var modal = document.querySelector('.ym-bible-modal');
+        if (modal && modal.classList.contains('is-open')) return;
+        var isAltGraph = !!(e.getModifierState && e.getModifierState('AltGraph'));
+        if (e.metaKey || (e.ctrlKey && !isAltGraph) || (e.altKey && !isAltGraph)) return;
+        if (e.code === 'Equal' || e.code === 'NumpadAdd' || e.key === '=' || e.key === '+') {
+          var cards = Array.prototype.slice.call(document.querySelectorAll('.hb-bible .hbw-card'));
+          if (!cards.length) return;
+          e.preventDefault();
+          var target = cards[0];
+          if (cards.length > 1) {
+            cards.sort(function (a, b) {
+              var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+              var va = ra.bottom > 0 && ra.top < window.innerHeight ? 1 : 0;
+              var vb = rb.bottom > 0 && rb.top < window.innerHeight ? 1 : 0;
+              if (vb !== va) return vb - va;
+              return Math.abs((ra.top + ra.bottom) / 2 - window.innerHeight / 2) - Math.abs((rb.top + rb.bottom) / 2 - window.innerHeight / 2);
+            });
+            target = cards[0];
+          }
+          target.click();
+        }
+      });
+    }
+
+    function initMount(mount) {
+      if (!mount || mount.__hbw_inited_v15_4) return;
+      mount.__hbw_inited_v15_4 = true;
+      var wId = mount.getAttribute('data-id') || 'ym-bible-widget';
+      var defRef = mount.getAttribute('data-default') || 'sp 23 1 6';
+      var defT2 = mount.getAttribute('data-t2') || 'NR06';
+      var defDual = mount.getAttribute('data-dual') || '1';
+
+      var rootEl = document.createElement('div');
+      rootEl.className = 'hbw hbw-card';
+      rootEl.setAttribute('role', 'button');
+      rootEl.tabIndex = 0;
+      rootEl.setAttribute('aria-label', '打开圣经经文阅读与查经搜索');
+
+      var hdr = document.createElement('div'); hdr.className = 'hbw-header';
+      var ttl = document.createElement('div'); ttl.className = 'hbw-title';
+      var tIc = document.createElement('span'); tIc.className = 'hbw-title-ico'; tIc.innerHTML = ICONS.book;
+      var tM = document.createElement('span');
+      var tS = document.createElement('small');
+      ttl.appendChild(tIc); ttl.appendChild(tM); ttl.appendChild(tS);
+
+      var cps = document.createElement('div'); cps.className = 'hbw-chips';
+      var c1 = document.createElement('div'); c1.className = 'hbw-chip hbw-chip-strong';
+      var c2 = document.createElement('div'); c2.className = 'hbw-chip';
+      cps.appendChild(c1); cps.appendChild(c2);
+      hdr.appendChild(ttl); hdr.appendChild(cps);
+
+      var body = document.createElement('div'); body.className = 'hbw-body';
+      var vw = document.createElement('div'); vw.className = 'hbw-verses';
+      vw.innerHTML = '<div class="hbw-help">正在准备经文…</div>';
+      var hint = document.createElement('div'); hint.className = 'hbw-footerhint';
+      hint.innerHTML =
+        '<span class="hbw-foot-left"><span class="hbw-shortcut-badge"><kbd>=</kbd> 查经</span></span>' +
+        '<span class="hbw-foot-cta"><span>展开阅读</span><span class="hbw-foot-arrow" aria-hidden="true">→</span></span>';
+      body.appendChild(vw); body.appendChild(hint);
+      rootEl.appendChild(hdr); rootEl.appendChild(body);
+      mount.innerHTML = '';
+      mount.appendChild(rootEl);
+
+      function getState() {
+        var prefs = readJsonLS(PREFS_KEY);
+        var saved = readJsonLS(LS_PREFIX + wId);
+        // Only honor a custom searched ref for the same week's default passage;
+        // switching to another week automatically shows that week's defRef.
+        var useRef = (saved.ref && (!saved.forDefault || saved.forDefault === defRef))
+          ? saved.ref
+          : defRef;
+        var primary = prefs.primary || saved.primary || DEFAULT_PRIMARY;
+        var dualRaw = prefs.dual !== undefined ? prefs.dual : (saved.dual !== undefined ? saved.dual : defDual);
+        var dual = String(dualRaw) === '0' ? '0' : '1';
+        var t2 = prefs.t2 !== undefined ? prefs.t2 : (saved.t2 !== undefined ? saved.t2 : defT2);
+        return { ref: useRef, primary: primary, dual: dual, t2: t2 };
+      }
+
+      function renderHead() {
+        var s = getState();
+        var ref = parseRef(s.ref);
+        tM.textContent = ref.ok ? refText(ref, s.t2, s.dual === '1') : '经文格式不对';
+        tS.textContent = ref.ok ? '' : ref.err;
+        c1.textContent = s.primary === PRIMARY_LOCAL ? 'CUNPSS' : shortT2Code(s.primary);
+        var t2Code = s.dual === '1' ? shortT2Code(s.t2) : '';
+        if (t2Code) { c2.textContent = t2Code; c2.style.display = ''; }
+        else { c2.style.display = 'none'; }
+      }
+
+      async function renderCard() {
+        var s = getState();
+        renderHead();
+        var ref = parseRef(s.ref);
+        if (!ref.ok) {
+          vw.innerHTML = '<div class="hbw-help hbw-error">' + escHtml(ref.err) + '</div>';
+          return;
+        }
+        vw.innerHTML = '<div class="hbw-help">加载经文中…</div>';
+        try {
+          var v1 = await p1Fetch(s.primary, ref);
+          if (s.dual === '1' && s.t2) {
+            var v2 = await p2Fetch(s.t2, ref);
+            if (v2 && v2.length) {
+              vw.innerHTML = '';
+              var m2 = new Map();
+              v2.forEach(function (v) { m2.set(String(v.verse || ''), v); });
+              var shown = 0;
+              for (var i = 0; i < v1.length; i++) {
+                var v = v1[i];
+                var vn = String(v.verse || '');
+                var pair = document.createElement('div');
+                pair.className = 'hbw-pair';
+                var d1 = document.createElement('div');
+                d1.className = 'hbw-line';
+                d1.innerHTML = vn
+                  ? '<span class="hbw-vn">' + escHtml(vn) + '</span><span>' + escHtml(clean(v.text)) + '</span>'
+                  : '<span>' + escHtml(clean(v.text)) + '</span>';
+                pair.appendChild(d1);
+                var v2r = m2.get(vn);
+                if (v2r && vn) {
+                  var d2 = document.createElement('div');
+                  d2.className = 'hbw-line hbw-t2';
+                  d2.innerHTML = '<span>' + escHtml(clean(v2r.text)) + '</span>';
+                  pair.appendChild(d2);
+                }
+                vw.appendChild(pair);
+                shown++;
+                if (shown >= 4 && v1.length > 4) {
+                  var more = document.createElement('div');
+                  more.className = 'hbw-help';
+                  more.textContent = '… 共 ' + v1.length + ' 节，点击展开全文';
+                  vw.appendChild(more);
+                  break;
+                }
+              }
+              return;
+            }
+          }
+          renderLines(vw, v1, false, 6);
+        } catch (e) {
+          vw.innerHTML = '<div class="hbw-help hbw-error">经文加载失败：' + escHtml(e && e.message ? e.message : String(e)) + '</div>';
+        }
+      }
+
+      function openModal() {
+        var modal = ensureModal();
+        var mTitle = modal.querySelector('[data-title]');
+        var mIn = modal.querySelector('[data-input]');
+        var mDual = modal.querySelector('[data-dual]');
+        var mSwitch = mDual.closest('.hbw-switch');
+        var mPri = modal.querySelector('[data-primary]');
+        var mT2 = modal.querySelector('[data-t2]');
+        var mSt = modal.querySelector('[data-status]');
+        var mOpen = modal.querySelector('[data-open]');
+        var mReset = modal.querySelector('[data-reset]');
+        var mSoloBox = modal.querySelector('[data-solo]');
+        var mSoloH = modal.querySelector('[data-sh1]');
+        var mSoloV = modal.querySelector('[data-solo-v]');
+        var mParBox = modal.querySelector('[data-parbox]');
+        var mPH1 = modal.querySelector('[data-ph1]');
+        var mPH2 = modal.querySelector('[data-ph2]');
+        var mPar = modal.querySelector('[data-par]');
+        var result = modal.querySelector('.hbw-result');
+
+        fillT2(mT2);
+        var s = getState();
+        mIn.value = s.ref;
+        mPri.value = s.primary || DEFAULT_PRIMARY;
+        mDual.checked = s.dual === '1';
+        if (mSwitch) mSwitch.classList.toggle('is-on', mDual.checked);
+        mT2.value = Array.prototype.some.call(mT2.options, function (o) { return o.value === String(s.t2); }) ? String(s.t2) : defT2;
+        mT2.disabled = !mDual.checked;
+
+        var lastCopyText = '';
+        modal.__copyPayload = function () { return lastCopyText; };
+        modal.__open();
+
+        function persist() {
+          var nextRef = trimStr(mIn.value) || defRef;
+          var nextPrimary = mPri.value || DEFAULT_PRIMARY;
+          var nextDual = mDual.checked ? '1' : '0';
+          var nextT2 = mT2.value;
+          writeJsonLS(PREFS_KEY, { primary: nextPrimary, dual: nextDual, t2: nextT2 });
+          if (nextRef === defRef) removeLS(LS_PREFIX + wId);
+          else writeJsonLS(LS_PREFIX + wId, { ref: nextRef, forDefault: defRef });
+          renderHead();
+        }
+
+        var tok = 0;
+        async function renderPrev() {
+          var t = ++tok;
+          var ref = parseRef(mIn.value);
+          if (!ref.ok) {
+            mTitle.textContent = '经文';
+            mSt.textContent = ref.err;
+            mSt.className = 'hbw-help hbw-error';
+            mSoloV.innerHTML = ''; mPar.innerHTML = '';
+            mSoloBox.style.display = ''; mParBox.style.display = 'none';
+            lastCopyText = '';
+            return;
+          }
+          var dual = mDual.checked;
+          var pri = mPri.value || DEFAULT_PRIMARY;
+          var t2 = dual ? (mT2.value || '') : '';
+          var heading = refText(ref, t2, dual);
+          mTitle.textContent = heading;
+          mSt.textContent = '加载中…';
+          mSt.className = 'hbw-help';
+          try {
+            var v1 = await p1Fetch(pri, ref);
+            if (t !== tok) return;
+            var v2 = t2 ? await p2Fetch(t2, ref) : [];
+            if (t !== tok) return;
+            mSt.textContent = '';
+            var copyLines = [heading];
+            if (t2) {
+              mSoloBox.style.display = 'none'; mParBox.style.display = '';
+              mPH1.textContent = '中文 · ' + (pri === PRIMARY_LOCAL ? 'CUNPSS' : shortT2Code(pri));
+              mPH2.textContent = t2Lbl(t2);
+              renderParallelAligned(mPar, v1, v2);
+              var m2Map = new Map();
+              v2.forEach(function (v) { m2Map.set(String(v.verse || ''), clean(v.text)); });
+              v1.forEach(function (v) {
+                var vn = String(v.verse || '');
+                copyLines.push((vn ? vn + ' ' : '') + clean(v.text));
+                var t2v = m2Map.get(vn);
+                if (t2v) copyLines.push((vn ? vn + ' ' : '') + t2v);
+              });
+            } else {
+              mParBox.style.display = 'none'; mSoloBox.style.display = '';
+              mSoloH.textContent = '中文 · ' + (pri === PRIMARY_LOCAL ? 'CUNPSS' : shortT2Code(pri));
+              renderLines(mSoloV, v1, false, null);
+              v1.forEach(function (v) {
+                var vn = String(v.verse || '');
+                copyLines.push((vn ? vn + ' ' : '') + clean(v.text));
+              });
+            }
+            lastCopyText = copyLines.join('\n');
+            if (modal.classList.contains('hbw-pres')) {
+              if (modal.__applyPresFontSize) modal.__applyPresFontSize();
+              setTimeout(function () { try { result.scrollTop = 0; } catch (_) {} }, 50);
+            }
+            renderCard();
+          } catch (e) {
+            if (t !== tok) return;
+            mSt.textContent = '加载失败：' + (e && e.message ? e.message : String(e));
+            mSt.className = 'hbw-help hbw-error';
+          }
+        }
+
+        var go = async function () { persist(); await renderPrev(); };
+        mPri.onchange = go;
+        mDual.onchange = function () {
+          if (mSwitch) mSwitch.classList.toggle('is-on', mDual.checked);
+          mT2.disabled = !mDual.checked;
+          go();
+        };
+        mT2.onchange = go;
+        mOpen.onclick = go;
+        mReset.onclick = async function () {
+          removeLS(LS_PREFIX + wId);
+          var s2 = getState();
+          mIn.value = defRef;
+          mPri.value = s2.primary;
+          mDual.checked = s2.dual === '1';
+          if (mSwitch) mSwitch.classList.toggle('is-on', mDual.checked);
+          mT2.value = s2.t2;
+          mT2.disabled = !mDual.checked;
+          renderHead();
+          await renderPrev();
+        };
+        modal.__triggerOpen = go;
+        ensureBookMap().catch(function () {});
+        go();
+      }
+
+      rootEl.addEventListener('click', openModal);
+      rootEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(); }
+      });
+
+      renderHead();
+      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 60); };
+      idle(function () { renderCard(); });
+    }
+
+    function mountAll(scope) {
+      if (typeof window !== 'undefined') window.__HBW_V15_4_LOADED__ = true;
+      bindGlobalShortcut();
+      var rootNode = scope || document;
+      var nodes = rootNode.querySelectorAll ? rootNode.querySelectorAll('.hb-bible') : [];
+      Array.prototype.forEach.call(nodes, initMount);
+    }
+
+    return { mountAll: mountAll, parseRef: parseRef };
+  })();
+
   function buildBible(refOverride) {
     var ref = trimStr(refOverride !== undefined ? refOverride : C.bibleRef);
     if (!ref) return null;
@@ -10822,12 +12376,15 @@ if(typeof window!=='undefined'){window.ChordEngine=ChordEngine;}
     ROOT = root;
     suppressYouthFloatingWidgets();
     buildPage();
+    _bibleModule.mountAll(ROOT);
     setupYouthMotion(ROOT);
     initLightbox();
     mountActionBarInstagram();
   }
 
   /* ══════════════ 对外 API（在 IIFE 内注册，可访问内部函数）══════════════ */
+  window.YouthEngine.mountBibles = _bibleModule.mountAll;
+  window.YouthEngine._parseBibleRef = _bibleModule.parseRef;
 
   /* 供其他引擎（如 camp-engine.js）复用诗歌渲染：
      传入 song id 数组（songs/<id>.json 的 id），内部逐个 fetch，
