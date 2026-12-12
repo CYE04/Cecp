@@ -911,6 +911,7 @@ html.dark #cecp-schedule.is-collapsed{border-color:#262421!important;background:
 }
 #cecp-schedule.is-switching .cec-wrap,#cecp-schedule.is-switching .cec-cards{animation:cecSwapIn .26s cubic-bezier(.16,1,.3,1) both}
 .cec-preview-mask{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media (display-mode:standalone){.cec-zoom-mask,.cec-preview-mask{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,13,18,.84)}.cec-card{content-visibility:auto;contain-intrinsic-size:auto 160px}}
 .cec-zoom-mask,.cec-preview-mask{animation:cecMaskFade .22s cubic-bezier(.22,1,.36,1) both}
 .cec-zoom-panel,.cec-preview{animation:cecModalPop .3s cubic-bezier(.16,1,.3,1) both}
 .cec-zoom-mask.is-closing,.cec-preview-mask.is-closing{animation:cecMaskFadeOut .18s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
