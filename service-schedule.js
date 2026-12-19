@@ -1477,20 +1477,57 @@ html.dark .cec-btn-collapse:hover{background:rgba(255,255,255,.15);color:#ffffff
     return map;
   }
 
+  function mergeScheduleRows(lists) {
+    var seen = {};
+    var merged = [];
+    lists.forEach(function (rows) {
+      if (!Array.isArray(rows)) return;
+      rows.forEach(function (r) {
+        var week = tv(r.week);
+        var type = tv(r.type);
+        if (WEEK_ORDER.indexOf(week) < 0 || TYPE_ORDER.indexOf(type) < 0) return;
+        var k = [tv(r.month), week, type, tv(r.subtype)].join('|');
+        if (!seen[k]) {
+          seen[k] = true;
+          merged.push(r);
+        }
+      });
+    });
+
+    merged.sort(function (a, b) {
+      var dm = ymOrd(a.month) - ymOrd(b.month); if (dm) return dm;
+      var dw = WEEK_ORDER.indexOf(a.week) - WEEK_ORDER.indexOf(b.week); if (dw) return dw;
+      var tord = { '主日下午': 0, '主日晚上': 1, '青年团契': 2, '祷告会': 3 };
+      var dt = (tord[a.type] == null ? 9 : tord[a.type]) - (tord[b.type] == null ? 9 : tord[b.type]); if (dt) return dt;
+      var sord = { '周三祷告会': 0, '周六祷告会': 1 };
+      return (sord[a.subtype] == null ? 9 : sord[a.subtype]) - (sord[b.subtype] == null ? 9 : sord[b.subtype]);
+    });
+
+    return merged;
+  }
+
   function loadScheduleWithFogli() {
     var ts = Date.now();
+    var curYear = new Date().getFullYear();
     var fogliMainUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('服事安排') + '&_ts=' + ts;
+    var fogliCurArchiveUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(curYear + '年归档') + '&_ts=' + ts;
+    var fogliPrevArchiveUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent((curYear - 1) + '年归档') + '&_ts=' + ts;
     var fogliSoundUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('🎛 调音组安排') + '&_ts=' + ts;
     var fogliZhouQiUrl = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent('⚙️ 事工周期表') + '&_ts=' + ts;
 
     return Promise.all([
       fetchTextWithTimeout(fogliMainUrl, 5000),
+      fetchTextWithTimeout(fogliCurArchiveUrl, 5000),
+      fetchTextWithTimeout(fogliPrevArchiveUrl, 4000),
       fetchTextWithTimeout(fogliSoundUrl, 5000),
       fetchTextWithTimeout(fogliZhouQiUrl, 4000)
     ]).then(function (texts) {
-      var fogliRows = parseCsvMainSchedule(texts[0]);
-      var mapSound = texts[1] ? parseCsvSoundTable(texts[1], 2026) : {};
-      var mapZhouQi = texts[2] ? parseCsvZhouQiTable(texts[2]) : {};
+      var mainRows = parseCsvMainSchedule(texts[0]);
+      var curArchiveRows = parseCsvMainSchedule(texts[1]);
+      var prevArchiveRows = parseCsvMainSchedule(texts[2]);
+      var fogliRows = mergeScheduleRows([mainRows, curArchiveRows, prevArchiveRows]);
+      var mapSound = texts[3] ? parseCsvSoundTable(texts[3], curYear) : {};
+      var mapZhouQi = texts[4] ? parseCsvZhouQiTable(texts[4]) : {};
 
       function applySoundMap(rows) {
         var hasNovInSheet = mapSound && Object.keys(mapSound).some(function (k) {
