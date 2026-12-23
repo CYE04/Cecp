@@ -159,7 +159,7 @@
         if (e.gracePitches && e.gracePitches.length) {
           e.gracePitches.forEach(function (gp) {
             var gOct = gp.octave + shift;
-            var gType = (gp.underlines && gp.underlines < 2) ? 'eighth' : '16th';
+            var gType = (gp.underlines >= 3) ? '32nd' : ((gp.underlines && gp.underlines < 2) ? 'eighth' : '16th');
             L.push('      <note>');
             L.push('        <grace/>');
             L.push('        <pitch><step>' + gp.step + '</step>' +
@@ -356,6 +356,14 @@
     L.push('  </part-list>');
   }
 
+  function voiceHasLyrics(v) {
+    return !!(v && Array.isArray(v.measures) && v.measures.some(function (m) {
+      return Array.isArray(m && m.events) && m.events.some(function (e) {
+        return Array.isArray(e && e.lyrics) && e.lyrics.some(function (syl) { return !!syl; });
+      });
+    }));
+  }
+
   function renderMultiPartMusicXml(L, ir, opts) {
     var key = ir.meta.key;
     var globalShift = (opts.octaveShift == null) ? (ir.meta.octaveShift || 0) : opts.octaveShift;
@@ -374,6 +382,10 @@
         for (var vi = 0; vi < voices.length; vi++) {
           if (voiceIdentityKey(voices[vi]) === part.key) { matchVoice = voices[vi]; break; }
         }
+        var firstLyricVoice = voices[0] || null;
+        for (var lvi = 0; lvi < voices.length; lvi++) {
+          if (voiceHasLyrics(voices[lvi])) { firstLyricVoice = voices[lvi]; break; }
+        }
         var refVoice = voices[0] || { measures: [] };
         var count = 0;
         voices.forEach(function (v) { if (v.measures && v.measures.length > count) count = v.measures.length; });
@@ -384,7 +396,10 @@
           if (!refM) continue;
           var isTacet = !m || (!m.events.length && m.openBarline === 'none' && !m.volta);
           var measureObj = isTacet ? refM : m;
-          var attachPrefix = (!isTacet && mi === 0 && matchVoice === voices[0] && sys.lyricPrefix) ? sys.lyricPrefix : null;
+          var voicePrefix = (matchVoice && Array.isArray(matchVoice.lyricPrefix) && matchVoice.lyricPrefix.length)
+            ? matchVoice.lyricPrefix
+            : ((matchVoice && matchVoice === firstLyricVoice && sys.lyricPrefix) ? sys.lyricPrefix : null);
+          var attachPrefix = (!isTacet && mi === 0 && voicePrefix) ? voicePrefix : null;
 
           renderMeasureXml(L, measureObj, state, {
             key: key,

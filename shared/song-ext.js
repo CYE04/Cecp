@@ -321,7 +321,7 @@ function secLabelRowAboveObstacles(row,sc){
 function secLabelRowBottomObstacles(row){
   if(!row)return [];
   return secLabelCollectTextRects(row,'.p-lyric:not([data-lyric-pad])')
-    .concat(secLabelCollectBoxRects(row,'.jp-num,.jp-plain-sym,.jp-dot-bot > span,.jp-u1-line,.jp-u2-line,.jp-under,.jp-bar-bot,.jp-barline'));
+    .concat(secLabelCollectBoxRects(row,'.jp-num,.jp-plain-sym,.jp-dot-bot > span,.jp-u1-line,.jp-u2-line,.jp-u3-line,.jp-under,.jp-bar-bot,.jp-barline'));
 }
 function secLabelAddPadTop(el,px){
   if(!el||!(px>0.2))return;

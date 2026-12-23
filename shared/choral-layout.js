@@ -88,10 +88,11 @@ function choralSingleAtomTicks(atom) {
   var t = choralStripCueParens(choralStripGrace(atom));
   if (!t) return CHORAL_TICK_Q;
   if (t === '-') return CHORAL_TICK_Q;
-  if (t === 'sp' || t === 'sp_' || t === 'sp__') return 0;
+  if (t === 'sp' || t === 'sp_' || t === 'sp__' || t === 'sp___') return 0;
   if (t.slice(-1) === '^') t = t.slice(0, -1);
   var u = 0;
-  if (t.slice(-2) === '__') { u = 2; t = t.slice(0, -2); }
+  if (t.slice(-3) === '___') { u = 3; t = t.slice(0, -3); }
+  else if (t.slice(-2) === '__') { u = 2; t = t.slice(0, -2); }
   else if (t.slice(-1) === '_') { u = 1; t = t.slice(0, -1); }
   var midDot = String.fromCharCode(0x00B7);
   var dotted = t.indexOf(midDot) >= 0;
@@ -106,8 +107,8 @@ function choralSlotTicks(tok) {
   if (slash >= 0 && slash === raw.lastIndexOf('/')) {
     var top = raw.slice(0, slash).trim();
     var bot = raw.slice(slash + 1).trim();
-    if (bot && bot !== 'sp' && bot !== 'sp_' && bot !== 'sp__') return choralSingleAtomTicks(bot);
-    if (top && top !== 'sp' && top !== 'sp_' && top !== 'sp__') return choralSingleAtomTicks(top);
+    if (bot && bot !== 'sp' && bot !== 'sp_' && bot !== 'sp__' && bot !== 'sp___') return choralSingleAtomTicks(bot);
+    if (top && top !== 'sp' && top !== 'sp_' && top !== 'sp__' && top !== 'sp___') return choralSingleAtomTicks(top);
     return 0;
   }
   return choralSingleAtomTicks(raw);
@@ -243,7 +244,7 @@ function choralParsePartMeasures(partObj, ctx) {
       if (atomFn(tk)) {
         var rawTicks = choralSlotTicks(tk);
         var ticks = (tupDen === 1) ? rawTicks : Math.round(rawTicks * tupNum / tupDen);
-        var isSp = (tk === 'sp' || tk === 'sp_' || tk === 'sp__');
+        var isSp = (tk === 'sp' || tk === 'sp_' || tk === 'sp__' || tk === 'sp___');
         var lys = [];
         for (var lj = 0; lj < (aligned.lyrics ? aligned.lyrics.length : 0); lj++) {
           lys.push(aligned.lyrics[lj][slotIdx] == null ? null : aligned.lyrics[lj][slotIdx]);
@@ -413,9 +414,9 @@ function choralComputeMeasureGrid(parsedParts) {
     offsets.sort(function (a, b) { return a - b; });
     for (var oi = 0; oi < offsets.length; oi++) {
       var oVal = offsets[oi];
-      var nextOff = (oi + 1 < offsets.length) ? offsets[oi + 1] : Math.max(maxTicks, oVal + CHORAL_TICK_Q);
+      var nextOff = (oi + 1 < offsets.length) ? offsets[oi + 1] : (maxTicks > oVal ? maxTicks : (oVal + CHORAL_TICK_Q));
       var spanTicks = Math.max(30, nextOff - oVal);
-      var weight = Math.max(2, Math.round(spanTicks / 15));
+      var weight = Math.max(8, Math.round(Math.sqrt(spanTicks / 30) * 6));
       columns.push({ kind: 'slot', measureIdx: mi, offset: oVal, ticks: spanTicks, weight: weight });
     }
     if (closeBar) columns.push({ kind: 'bar', measureIdx: mi, barTok: closeBar });
@@ -467,23 +468,35 @@ function choralEnsureCss() {
   var s = document.createElement('style');
   s.id = 'cecp-choral-css';
   s.textContent = [
-    '#music-library .sw-choral-row,.sw-choral-row{display:flex;flex-direction:column;align-items:stretch;width:100%;overflow:visible;margin-bottom:14px;position:relative;padding-top:5px;padding-bottom:2px;}',
+    '#music-library .sw-choral-row,.sw-choral-row{display:flex;flex-direction:column;align-items:stretch;width:100%;overflow:visible;margin-bottom:8px;position:relative;padding-top:2px;padding-bottom:0;}',
     '#music-library .choral-grid,.choral-grid{display:grid;position:relative;align-items:end;width:max-content;min-width:100%;box-sizing:border-box;overflow:visible;}',
-    '#music-library .ch-gutter-cell,.ch-gutter-cell{grid-column:1;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;padding-left:11px;min-height:100%;box-sizing:border-box;position:relative;z-index:2;user-select:none;}',
+    '#music-library .ch-gutter-cell,.ch-gutter-cell{grid-column:1;display:flex;align-items:center;justify-content:flex-end;padding-right:5px;padding-left:10px;min-height:100%;box-sizing:border-box;position:relative;z-index:2;user-select:none;}',
     '#music-library .ch-part-lbl,.ch-part-lbl{display:inline-flex;align-items:baseline;justify-content:flex-end;font-family:"Space Mono","DM Mono",monospace;font-size:12px;font-weight:700;line-height:1;letter-spacing:-0.02em;color:currentColor;opacity:0.88;}',
     '#music-library .ch-part-lbl.is-stacked,.ch-part-lbl.is-stacked{flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;line-height:1.05;gap:1px;}',
     '#music-library .ch-part-sub,.ch-part-sub{font-size:9px;line-height:0;vertical-align:sub;margin-left:0.5px;}',
-    '#music-library .ch-bar-no,.ch-bar-no{position:absolute;top:-14px;left:0;font-family:"Space Mono","DM Mono",monospace;font-size:10px;font-weight:600;line-height:1;color:currentColor;opacity:0.58;pointer-events:none;white-space:nowrap;}',
-    '#music-library .ch-note-cell,.ch-note-cell{display:flex;align-items:flex-end;justify-content:center;position:relative;padding:0 2px;box-sizing:border-box;}',
-    '#music-library .ch-note-cell.has-aug,.ch-note-cell.has-aug{padding-right:8px;}',
-    '#music-library .ch-chord-cell,.ch-chord-cell{display:flex;align-items:flex-end;justify-content:center;font-size:14px;min-height:15px;padding:0 2px;white-space:nowrap;overflow:visible;}',
+    '#music-library .ch-bar-no,.ch-bar-no{position:absolute;top:-14px;left:2px;font-family:"Space Mono","DM Mono",monospace;font-size:10px;font-weight:600;line-height:1;color:currentColor;opacity:0.58;pointer-events:none;white-space:nowrap;}',
+    '#music-library .ch-note-cell,.ch-note-cell{display:flex;align-items:flex-end;justify-content:center;position:relative;padding:0 1px;box-sizing:border-box;}',
+    '#music-library .ch-note-cell.has-aug,.ch-note-cell.has-aug{padding-right:6px;}',
+    '#music-library .sw-choral-row .jp-num,.sw-choral-row .jp-num{font-size:20px;}',
+    '#music-library .sw-choral-row .jp-plain-top,.sw-choral-row .jp-plain-top{height:6px;}',
+    '#music-library .sw-choral-row .jp-plain-bot,.sw-choral-row .jp-plain-bot{height:9px;}',
+    '#music-library .sw-choral-row .jp-dot-top,.sw-choral-row .jp-dot-top{height:6px;top:-1px;}',
+    '#music-library .sw-choral-row .jp-dot-bot,.sw-choral-row .jp-dot-bot{height:6px;}',
+    '#music-library .sw-choral-row .jp-lines-wrap,.sw-choral-row .jp-lines-wrap{padding-bottom:3px;}',
+    '#music-library .sw-choral-row .jp-num-row,.sw-choral-row .jp-num-row{padding-bottom:2px;}',
+    '#music-library .sw-choral-row .jp-wrap .jp-dot-bot,.sw-choral-row .jp-wrap .jp-dot-bot{top:-7.5px;}',
+    '#music-library .sw-choral-row .jp-wrap:has(.jp-u1-line) .jp-dot-bot,.sw-choral-row .jp-wrap:has(.jp-u1-line) .jp-dot-bot{top:-0.5px;}',
+    '#music-library .sw-choral-row .jp-wrap:has(.jp-u2-line) .jp-dot-bot,.sw-choral-row .jp-wrap:has(.jp-u2-line) .jp-dot-bot{top:2px;}',
+    '#music-library .sw-choral-row .jp-wrap:has(.jp-u3-line) .jp-dot-bot,.sw-choral-row .jp-wrap:has(.jp-u3-line) .jp-dot-bot{top:5px;}',
+    '#music-library .ch-chord-cell,.ch-chord-cell{display:flex;align-items:flex-end;justify-content:center;font-size:13.5px;min-height:13px;padding:0 1px;white-space:nowrap;overflow:visible;}',
     '#music-library .ch-chord-cell .chord-chip,.ch-chord-cell .chord-chip{font-size:0.86em;}',
-    '#music-library .ch-ly-cell,.ch-ly-cell{display:flex;align-items:flex-start;justify-content:center;text-align:center;min-height:0 !important;padding:1px 2px 3px;line-height:1.25;white-space:nowrap;}',
-    '#music-library .ch-ly-cell.has-punct,.ch-ly-cell.has-punct{padding-right:8px;}',
+    '#music-library .ch-ly-cell,.ch-ly-cell{display:flex;align-items:flex-start;justify-content:center;text-align:center;min-height:0 !important;padding:0 1px 1px;line-height:1.12;white-space:nowrap;}',
+    '#music-library .ch-ly-cell.has-punct,.ch-ly-cell.has-punct{padding-right:6px;}',
     '#music-library .ch-ly-cell .p-punct,.ch-ly-cell .p-punct{display:inline-block;width:0;overflow:visible;white-space:pre;pointer-events:none;}',
-    '#music-library .ch-part-gap,.ch-part-gap{padding-bottom:6px;}',
-    '#music-library .ch-part-gap-solo,.ch-part-gap-solo{padding-bottom:9px;}',
-    '#music-library .ch-bar-span,.ch-bar-span{display:flex;align-items:stretch;justify-content:center;align-self:stretch;position:relative;z-index:2;padding:0 2px;box-sizing:border-box;pointer-events:none;}',
+    '#music-library .ch-ly-prefix,.ch-ly-prefix{grid-column:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:0 5px 1px 10px;line-height:1.12;font-family:"Noto Serif SC",serif;font-size:15px;font-weight:600;white-space:nowrap;user-select:none;opacity:0.85;}',
+    '#music-library .ch-part-gap,.ch-part-gap{padding-bottom:3px;}',
+    '#music-library .ch-part-gap-solo,.ch-part-gap-solo{padding-bottom:5px;}',
+    '#music-library .ch-bar-span,.ch-bar-span{display:flex;align-items:stretch;justify-content:center;align-self:stretch;position:relative;z-index:2;padding:0 1px;box-sizing:border-box;pointer-events:none;}',
     '#music-library .ch-bar-inner,.ch-bar-inner{display:inline-flex;align-items:stretch;height:100%;position:relative;}',
     '#music-library .ch-bar-line,.ch-bar-line{display:block;height:100%;background:currentColor;flex-shrink:0;}',
     '#music-library .ch-bar-gap,.ch-bar-gap{display:block;flex-shrink:0;}',
@@ -499,9 +512,9 @@ function choralEnsureCss() {
     '#music-library .ch-suffix-col,.ch-suffix-col{display:inline-flex;flex-direction:column;align-items:flex-start;flex-shrink:0;margin-left:8px;}',
     '#music-library .ch-suffix-ly,.ch-suffix-ly{white-space:nowrap;display:flex;align-items:center;font-family:"Noto Serif SC",serif;font-size:14px;font-weight:500;line-height:1.2;min-height:var(--row-lyric-height,0px);opacity:0.88;}',
     '#music-library .jp-dual-bot .jp-lines-wrap,#music-library .jp-dual-bot .jp-num-row,#music-library .jp-dual-bot .jp-num,.jp-dual-bot .jp-lines-wrap,.jp-dual-bot .jp-num-row,.jp-dual-bot .jp-num{width:auto;min-width:1em;white-space:nowrap;}',
-    '#music-library .sw-page .sw-lb.sw-a4-tight .sw-choral-row{margin-bottom:8px;}',
-    '#music-library .sw-page .sw-lb.sw-a4-tight .ch-part-gap{padding-bottom:3px;}',
-    '#music-library .sw-page .sw-lb.sw-a4-tight .ch-part-gap-solo{padding-bottom:5px;}'
+    '#music-library .sw-page .sw-lb.sw-a4-tight .sw-choral-row,.sw-page .sw-lb.sw-a4-tight .sw-choral-row{margin-bottom:5px;}',
+    '#music-library .sw-page .sw-lb.sw-a4-tight .ch-part-gap,.sw-page .sw-lb.sw-a4-tight .ch-part-gap{padding-bottom:1px;}',
+    '#music-library .sw-page .sw-lb.sw-a4-tight .ch-part-gap-solo,.sw-page .sw-lb.sw-a4-tight .ch-part-gap-solo{padding-bottom:2px;}'
   ].join('');
   (document.head || document.documentElement).appendChild(s);
 }
@@ -640,15 +653,27 @@ function choralBuildLineRow(line, ctx) {
   var grid = document.createElement('div');
   grid.className = 'choral-grid';
 
-  var colDefs = ['auto'];
+  var naturalCols = ['auto'];
+  var stretchCols = ['auto'];
+  var evenCols = ['auto'];
   var colToGridCol = [];
   for (var ci = 0; ci < gridSpec.columns.length; ci++) {
     var col = gridSpec.columns[ci];
-    colToGridCol.push(colDefs.length + 1);
-    if (col.kind === 'bar' || col.kind === 'ts') colDefs.push('auto');
-    else colDefs.push('minmax(max-content,' + col.weight + 'fr)');
+    colToGridCol.push(naturalCols.length + 1);
+    if (col.kind === 'bar' || col.kind === 'ts') {
+      naturalCols.push('auto');
+      stretchCols.push('auto');
+      evenCols.push('auto');
+    } else {
+      naturalCols.push('auto');
+      stretchCols.push('minmax(max-content,' + col.weight + 'fr)');
+      evenCols.push('minmax(max-content,1fr)');
+    }
   }
-  grid.style.gridTemplateColumns = colDefs.join(' ');
+  grid._choralNaturalCols = naturalCols.join(' ');
+  grid._choralStretchCols = stretchCols.join(' ');
+  grid._choralEvenCols = evenCols.join(' ');
+  grid.style.gridTemplateColumns = grid._choralNaturalCols;
 
   var partMeta = [];
   var curRow = 1;
@@ -714,6 +739,18 @@ function choralBuildLineRow(line, ctx) {
       gutter.appendChild(bno);
     }
     grid.appendChild(gutter);
+    if (lyricRows.length && Array.isArray(partObj && partObj.lyricPrefix) && partObj.lyricPrefix.length) {
+      for (var lpi = 0; lpi < lyricRows.length; lpi++) {
+        var lpTxt = partObj.lyricPrefix[lpi];
+        if (lpTxt == null || lpTxt === '') continue;
+        var lpEl = document.createElement('div');
+        lpEl.className = 'ch-ly-prefix p-lyric' + (lpi ? ' p-lyric' + (lpi + 1) : '') + (lpi >= 4 ? ' p-lyric-extra' : '') + (bold ? ' bold' : '');
+        lpEl.style.gridColumn = '1';
+        lpEl.style.gridRow = String(lyricRows[lpi]);
+        lpEl.textContent = String(lpTxt);
+        grid.appendChild(lpEl);
+      }
+    }
 
     for (var c2 = 0; c2 < gridSpec.columns.length; c2++) {
       var gCol = gridSpec.columns[c2];
@@ -762,6 +799,7 @@ function choralBuildLineRow(line, ctx) {
       nCell.className = 'ch-note-cell' + (item.tok.indexOf(String.fromCharCode(0x00B7)) >= 0 ? ' has-aug' : '');
       nCell.style.gridColumn = String(gColNum);
       nCell.style.gridRow = String(noteRow);
+      nCell.style.minWidth = (gCol.ticks >= 360 ? 28 : gCol.ticks >= 240 ? 24 : gCol.ticks >= 120 ? 20 : 17) + 'px';
       nCell.setAttribute('data-ch-part', String(pi));
       if (item.noteGlobalIdx >= 0) nCell.setAttribute('data-ch-nidx', String(item.noteGlobalIdx));
       if (item.isSp) nCell.setAttribute('data-sp', '1');
@@ -857,16 +895,19 @@ function choralResetLayout(scope) {
     var grid = choralRows[i].querySelector('.choral-grid');
     if (!grid) continue;
     grid.style.width = '';
+    if (grid._choralNaturalCols) grid.style.gridTemplateColumns = grid._choralNaturalCols;
     var oldBr = grid.querySelector('.ch-bracket-svg');
     if (oldBr) oldBr.remove();
     var oldArc = grid.querySelector('.ch-arc-layer');
     if (oldArc) oldArc.remove();
-    var uLines = grid.querySelectorAll('.jp-u1-line,.jp-u2-line');
+    var uLines = grid.querySelectorAll('.jp-u1-line,.jp-u2-line,.jp-u3-line');
     for (var u0 = 0; u0 < uLines.length; u0++) { uLines[u0].style.right = ''; uLines[u0].style.left = ''; }
     var nCells = grid.querySelectorAll('.ch-note-cell');
     for (var nc0 = 0; nc0 < nCells.length; nc0++) nCells[nc0].style.paddingTop = '';
     var cCells = grid.querySelectorAll('.ch-chord-cell');
     for (var cc0 = 0; cc0 < cCells.length; cc0++) cCells[cc0].style.marginBottom = '';
+    var lyReset = grid.querySelectorAll('.ch-ly-cell');
+    for (var lc0 = 0; lc0 < lyReset.length; lc0++) lyReset[lc0].style.paddingTop = '';
     var bSpans = grid.querySelectorAll('.ch-bar-span');
     for (var bs0 = 0; bs0 < bSpans.length; bs0++) { bSpans[bs0].style.paddingTop = ''; bSpans[bs0].style.paddingBottom = ''; }
     var dotCols = grid.querySelectorAll('.ch-bar-dots-col');
@@ -883,7 +924,13 @@ function choralMeasureNaturalMaxWidth(scope) {
     var row = choralRows[i];
     var grid = row.querySelector('.choral-grid');
     var prevGridW = grid ? grid.style.width : '';
-    if (grid) grid.style.width = '';
+    var prevGridMinW = grid ? grid.style.minWidth : '';
+    var prevGridCols = grid ? grid.style.gridTemplateColumns : '';
+    if (grid) {
+      grid.style.width = '';
+      grid.style.minWidth = '0';
+      if (grid._choralNaturalCols) grid.style.gridTemplateColumns = grid._choralNaturalCols;
+    }
     var pd = row.style.display, pw = row.style.width;
     row.style.display = 'inline-flex';
     row.style.width = 'max-content';
@@ -891,7 +938,11 @@ function choralMeasureNaturalMaxWidth(scope) {
     if (w > maxW) maxW = w;
     row.style.display = pd;
     row.style.width = pw;
-    if (grid) grid.style.width = prevGridW;
+    if (grid) {
+      grid.style.width = prevGridW;
+      grid.style.minWidth = prevGridMinW;
+      grid.style.gridTemplateColumns = prevGridCols;
+    }
   }
   return maxW;
 }
@@ -924,8 +975,27 @@ function choralLayoutExtras(scope, opts) {
     row = choralRows[i];
     grid = row.querySelector('.choral-grid');
     if (!grid) continue;
-    if (targetW > 0) {
-      grid.style.width = Math.max(targetW, grid.scrollWidth) + 'px';
+    var rPd = row.style.display, rPw = row.style.width;
+    grid.style.minWidth = '0';
+    row.style.display = 'inline-flex';
+    row.style.width = 'max-content';
+    var natGridW = grid.scrollWidth;
+    grid.style.minWidth = '';
+    row.style.display = rPd;
+    row.style.width = rPw;
+    if (targetW > natGridW + 2) {
+      if (grid._choralStretchCols) grid.style.gridTemplateColumns = grid._choralStretchCols;
+      grid.style.width = targetW + 'px';
+      if (grid.scrollWidth > targetW + 4 && grid._choralEvenCols) {
+        grid.style.gridTemplateColumns = grid._choralEvenCols;
+        grid.style.width = targetW + 'px';
+        if (grid.scrollWidth > targetW + 4 && grid._choralNaturalCols) {
+          grid.style.gridTemplateColumns = grid._choralNaturalCols;
+          grid.style.width = Math.max(targetW, grid.scrollWidth) + 'px';
+        }
+      }
+    } else if (targetW > 0) {
+      grid.style.width = Math.max(targetW, natGridW) + 'px';
     }
     var meta = row._choralMeta || [];
     var arcHost = document.createElement('div');
@@ -968,6 +1038,19 @@ function choralLayoutExtras(scope, opts) {
       choralComputeArcLifts(allGroups, tups);
 
       var reserve = 0;
+      var u3LowPad = 0;
+      for (var np0 = 0; np0 < partCells.length; np0++) {
+        if (partCells[np0].querySelector('.jp-u3-low2')) u3LowPad = Math.max(u3LowPad, 14);
+        else if (partCells[np0].querySelector('.jp-u3-low1')) u3LowPad = Math.max(u3LowPad, 8);
+        else if (partCells[np0].querySelector('.jp-u3-line')) u3LowPad = Math.max(u3LowPad, 4);
+      }
+      if (u3LowPad > 0 && pm.lyricRows && pm.lyricRows.length) {
+        var firstLyRowNum = pm.lyricRows[0];
+        var allLyCells = grid.querySelectorAll('.ch-ly-cell');
+        for (var lpi = 0; lpi < allLyCells.length; lpi++) {
+          if (parseInt(allLyCells[lpi].style.gridRow, 10) === firstLyRowNum) allLyCells[lpi].style.paddingTop = u3LowPad + 'px';
+        }
+      }
       for (var ai = 0; ai < allGroups.length; ai++) reserve = Math.max(reserve, 9 + (allGroups[ai]._lift || 0) * ASTEP);
       for (var ti = 0; ti < tups.length; ti++) reserve = Math.max(reserve, 14 + (tups[ti]._lift || 0) * ASTEP);
       var partChords = pm.chordRow > 0 ? grid.querySelectorAll('.ch-chord-cell[data-ch-part="' + pi + '"]') : [];
@@ -1050,7 +1133,7 @@ function choralLayoutExtras(scope, opts) {
         }
       }
 
-      var lineCls = ['jp-u1-line', 'jp-u2-line'];
+      var lineCls = ['jp-u1-line', 'jp-u2-line', 'jp-u3-line'];
       for (var uli = 0; uli < lineCls.length; uli++) {
         var cls = lineCls[uli];
         for (var si = 0; si < parsed.slots.length - 1; si++) {
@@ -1143,7 +1226,7 @@ function choralLayoutExtras(scope, opts) {
         cyCnt++;
         var dt = cells[c].querySelector('.jp-dot-top');
         if (dt && dt.getBoundingClientRect().height) t = Math.min(t, (dt.getBoundingClientRect().top - gRect.top) / scale);
-        var ul = cells[c].querySelector('.jp-u2-line,.jp-u1-line');
+        var ul = cells[c].querySelector('.jp-u3-line') || cells[c].querySelector('.jp-u2-line') || cells[c].querySelector('.jp-u1-line');
         if (ul && ul.getBoundingClientRect().height) b = Math.max(b, (ul.getBoundingClientRect().bottom - gRect.top) / scale);
         minY = Math.min(minY, t);
         maxY = Math.max(maxY, b);
