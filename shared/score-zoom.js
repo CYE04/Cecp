@@ -12,7 +12,7 @@
   if(typeof document==='undefined'||window.__cecpScoreZoom)return;
   window.__cecpScoreZoom=true;
   var overlay=null,content=null,prevBtn=null,nextBtn=null,countEl=null;
-  var mode='node',imgList=[],imgIdx=0,lastClose=0;
+  var mode='node',imgList=[],imgIdx=0,nodeList=[],nodeIdx=0,lastClose=0;
   var s=1,tx=0,ty=0,minS=1,maxS=4,natW=1,natH=1;
   var pts={},pinch=null,pan=null,down=null,dragged=false;
   function notifyHost(open){
@@ -82,35 +82,46 @@
     tx=0;ty=(mode==='image'?0:12);clampPan();apply();
   }
   function updateNav(){
-    var multi=mode==='image'&&imgList.length>1;
+    var total=mode==='image'?imgList.length:nodeList.length;
+    var idx=mode==='image'?imgIdx:nodeIdx;
+    var multi=total>1;
     prevBtn.style.display=multi?'flex':'none';nextBtn.style.display=multi?'flex':'none';
-    countEl.style.display=(mode==='image'&&imgList.length)?'block':'none';
-    if(mode==='image'&&imgList.length)countEl.textContent=(imgIdx+1)+' / '+imgList.length;
+    countEl.style.display=total?'block':'none';
+    if(total)countEl.textContent=(idx+1)+' / '+total;
+  }
+  function renderNode(pg){
+    content.className='czoom-content czoom-paper';
+    content.innerHTML=pg.outerHTML;
+    var innerPage=content.querySelector('.sw-page,.ml-staff-page');
+    if(innerPage){innerPage.hidden=false;innerPage.removeAttribute('hidden');innerPage.style.margin='0';}
+    var zls=content.querySelectorAll('.sw-lb-zoomable');
+    for(var zi=0;zi<zls.length;zi++)zls[zi].classList.remove('sw-lb-zoomable');
+    var inks=content.querySelectorAll('.cecp-ink-layer');
+    for(var ii=0;ii<inks.length;ii++)inks[ii].parentNode.removeChild(inks[ii]);
   }
   function open(src){                                   // 谱模式
     ensure();
     var root=(src.closest&&src.closest('#music-library,#ym-root'))||document.body;
     if(overlay.parentNode!==root)root.appendChild(overlay);
-    mode='node';imgList=[];
-    var pg=src.closest&&src.closest('.sw-page');
+    mode='node';imgList=[];nodeList=[];nodeIdx=0;
+    var pg=src.closest&&src.closest('.sw-page,.ml-staff-page');
     if(pg){
-      /* CECP-A4-PAGE: 谱套在 A4 纸里时连纸一起放大——克隆整个 .sw-page
-         (内联宽高 + 谱的内联 transform 都带着, 所见即所得的那张纸)。
-         去掉克隆里的 sw-lb-zoomable, 免得在放大层里点谱又触发一次 open。 */
-      content.className='czoom-content czoom-paper';
-      content.innerHTML=pg.outerHTML;
-      var zl=content.querySelector('.sw-lb-zoomable');
-      if(zl)zl.classList.remove('sw-lb-zoomable');
+      /* CECP-A4-PAGE: 谱套在 A4 纸里时连纸一起放大——若处在多页容器里则收集全部页面支持左右翻页 */
+      var pagesHost=pg.closest&&pg.closest('.sw-pages-host,.ml-staff-surface');
+      if(pagesHost){
+        var selector=pg.classList.contains('ml-staff-page')?'.ml-staff-page':'.sw-page';
+        nodeList=Array.prototype.slice.call(pagesHost.querySelectorAll(selector));
+        nodeIdx=Math.max(0,nodeList.indexOf(pg));
+      }else{
+        nodeList=[pg];nodeIdx=0;
+      }
+      renderNode(nodeList[nodeIdx]);
     }else{
       content.className=('czoom-content '+src.className).replace('sw-lb-zoomable','').replace(/\s+/g,' ');
       content.innerHTML=src.innerHTML;
+      var inks=content.querySelectorAll('.cecp-ink-layer');
+      for(var ii=0;ii<inks.length;ii++)inks[ii].parentNode.removeChild(inks[ii]);
     }
-    /* CECP-SCORE-INK: 墨迹是画在 <canvas> 上的，而 canvas 的位图不随 innerHTML 克隆走——
-       克隆出来是一张空白画布，既盖在谱上吃掉指针事件(橡皮/点击退出都会失灵)，
-       又让页面同时存在两个 .cecp-ink-layer(宿主按类名取节点时会取错)。
-       放大器本来就是只读的图片式查看器，不需要墨迹层，直接摘掉。 */
-    var inks=content.querySelectorAll('.cecp-ink-layer');
-    for(var ii=0;ii<inks.length;ii++)inks[ii].parentNode.removeChild(inks[ii]);
     placeOverlay();overlay.classList.add('open');document.documentElement.style.overflow='hidden';notifyHost(true);
     updateNav();fitAndCenter();
   }
@@ -132,7 +143,10 @@
     if(img.complete&&img.naturalWidth)fitAndCenter();
     updateNav();
   }
-  function nav(d){if(mode!=='image'||imgList.length<2)return;imgIdx=(imgIdx+d+imgList.length)%imgList.length;showImg();}
+  function nav(d){
+    if(mode==='image'){if(imgList.length<2)return;imgIdx=(imgIdx+d+imgList.length)%imgList.length;showImg();return;}
+    if(mode==='node'&&nodeList.length>1){nodeIdx=(nodeIdx+d+nodeList.length)%nodeList.length;renderNode(nodeList[nodeIdx]);updateNav();fitAndCenter();}
+  }
   function close(){if(overlay){overlay.classList.remove('open');document.documentElement.style.overflow='';pts={};pinch=pan=down=null;lastClose=Date.now();notifyHost(false);}}
   function d2(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
   function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
@@ -189,9 +203,13 @@
       var ink=box.querySelector('.cecp-ink-layer');
       if(ink&&getComputedStyle(ink).pointerEvents!=='none')return;
     }
-    if(box&&box.textContent.trim())open(box);
+    if(box&&box.textContent.trim()){
+      /* 多页五线谱点击特定某页时，优先从点击的 .ml-staff-page 开始打开 */
+      var clickedPg=t.closest('.ml-staff-page,.sw-page');
+      open(clickedPg&&box.contains(clickedPg)?clickedPg:box);
+    }
   },false);
-  document.addEventListener('keydown',function(e){if(!isOpen())return;if(e.key==='Escape')close();else if(mode==='image'&&e.key==='ArrowLeft')nav(-1);else if(mode==='image'&&e.key==='ArrowRight')nav(1);});
+  document.addEventListener('keydown',function(e){if(!isOpen())return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')nav(-1);else if(e.key==='ArrowRight')nav(1);});
   window.addEventListener('cecp-pm-viewport-change',function(){if(isOpen()){placeOverlay();fitAndCenter();}});
   window.addEventListener('resize',function(){if(isOpen()){clampPan();apply();}});
   window.CecpZoom={openImage:openImage};               // 宿主原图 lightbox 改调这个, 体验统一
